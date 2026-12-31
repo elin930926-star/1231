@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>寶寶的藍色調 Baby's Blue Tone｜海洋星象手冊風線上展覽</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans TC, Zen Maru Gothic, Cormorant Garamond -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+TC:wght@300;400;500&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Three.js 與 OrbitControls (3D 展場互動引擎) -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'pure-white': '#FFFFFF',
+                        'seafoam': '#F7FBFC',
+                        'sky-mist': '#EBF6FA',
+                        'aqua-soft': '#D6ECF4',
+                        'ocean-blue': '#6AB2D4',
+                        'ocean-deep': '#2F5569',
+                        'ocean-muted': '#5E7F91',
+                        'hairline': '#C6D9E5',
+                        'hairline-strong': '#9EC8DC',
+                        'sun-yellow': '#E5E7A0',
+                        'sun-soft': '#F8F9DF',
+                    },
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        maru: ['"Zen Maru Gothic"', '"Noto Sans TC"', 'sans-serif'],
+                        serif: ['"Cormorant Garamond"', '"Noto Sans TC"', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+            max-width: 100%;
+        }
+
+        body {
+            background: linear-gradient(180deg, #EBF6FA 0%, #F7FBFC 45%, #D6ECF4 100%);
+            background-attachment: fixed;
+            color: #2F5569;
+            font-family: 'Noto Sans TC', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        svg {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Sea-glass card */
+        .seaglass-card {
+            background-color: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid #C6D9E5;
+            transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+        .seaglass-card:hover {
+            transform: translateY(-4px);
+            border-color: #6AB2D4;
+            box-shadow: 0 16px 32px -18px rgba(106, 178, 212, 0.45);
+        }
+
+        /* Subtle paper-glass panel */
+        .editorial-panel {
+            background-color: rgba(255, 255, 255, 0.84);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid #C6D9E5;
+            box-shadow: 0 18px 42px -24px rgba(47, 85, 105, 0.14);
+        }
+
+        /* Layered ocean wave motion */
+        @keyframes waveDriftA {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        @keyframes waveDriftB {
+            0% { transform: translateX(-50%); }
+            100% { transform: translateX(0); }
+        }
+        .wave-track-a { width: 200%; animation: waveDriftA 26s linear infinite; }
+        .wave-track-b { width: 200%; animation: waveDriftB 34s linear infinite; }
+
+        /* Drifting background sea bubbles */
+        @keyframes bubbleRise {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            18% { opacity: 0.5; }
+            80% { opacity: 0.32; }
+            100% { transform: translateY(-108vh) translateX(18px); opacity: 0; }
+        }
+        .sea-bubble {
+            position: fixed;
+            bottom: -40px;
+            border-radius: 9999px;
+            border: 1px solid rgba(106, 178, 212, 0.45);
+            background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.88), rgba(214, 236, 244, 0.24));
+            pointer-events: none;
+            z-index: 0;
+            animation: bubbleRise linear infinite;
+        }
+
+        @keyframes p01BubbleFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-9px); } }
+        @keyframes p01WaveDrift { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(-12px); } }
+        @keyframes p01WaveDriftAlt { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(12px); } }
+        .p01-bubble-a { animation: p01BubbleFloat 5.2s ease-in-out infinite; }
+        .p01-bubble-b { animation: p01BubbleFloat 6.4s ease-in-out infinite 0.9s; }
+        .p01-bubble-c { animation: p01BubbleFloat 5.8s ease-in-out infinite 1.6s; }
+        .p01-wave-a { animation: p01WaveDrift 8s ease-in-out infinite; }
+        .p01-wave-b { animation: p01WaveDriftAlt 10s ease-in-out infinite; }
+
+        @keyframes sparkleTwinkle { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.15); } }
+        .twinkle-1, .twinkle-2 { transform-origin: center; transform-box: fill-box; }
+        .twinkle-1 { animation: sparkleTwinkle 3.2s ease-in-out infinite; }
+        .twinkle-2 { animation: sparkleTwinkle 4.1s ease-in-out infinite 1.2s; }
+
+        @keyframes eqWave { 0%, 100% { height: 4px; } 50% { height: 12px; } }
+        .playing .eq1 { animation: eqWave 0.85s ease-in-out infinite; }
+        .playing .eq2 { animation: eqWave 0.65s ease-in-out infinite 0.2s; }
+        .playing .eq3 { animation: eqWave 0.95s ease-in-out infinite 0.35s; }
+
+        @keyframes rippleExpand { 0% { transform: scale(0.65); opacity: 0.88; } 100% { transform: scale(1.95); opacity: 0; } }
+        .fp-r1, .fp-r2, .fp-r3 { transform-origin: center; transform-box: fill-box; }
+        .fp-r1 { animation: rippleExpand 3.8s ease-out infinite; }
+        .fp-r2 { animation: rippleExpand 3.8s ease-out infinite 1.25s; }
+        .fp-r3 { animation: rippleExpand 3.8s ease-out infinite 2.5s; }
+
+        @keyframes rainFall { 0% { transform: translate(0, -10px); opacity: 0; } 25% { opacity: 0.82; } 100% { transform: translate(-14px, 75px); opacity: 0; } }
+        .rain-drop-1 { animation: rainFall 1.9s linear infinite; }
+        .rain-drop-2 { animation: rainFall 2.2s linear infinite 0.6s; }
+        .rain-drop-3 { animation: rainFall 1.7s linear infinite 1.1s; }
+
+        @keyframes dogBreathe { 0%, 100% { transform: translateY(0px) scale(1, 1); } 50% { transform: translateY(-2.5px) scale(1.015, 0.985); } }
+        .dog-breathe { transform-origin: center bottom; transform-box: fill-box; animation: dogBreathe 3.2s ease-in-out infinite; }
+
+        @keyframes dogBounce { 0%, 100% { transform: translateY(0px); } 40% { transform: translateY(-7px); } 65% { transform: translateY(-2px); } }
+        .dog-bounce { transform-origin: center bottom; transform-box: fill-box; animation: dogBounce 2.2s ease-in-out infinite; }
+
+        @keyframes plusOneFloat { 0%, 100% { transform: translateY(0px) rotate(-5deg); opacity: 0.94; } 50% { transform: translateY(-5px) rotate(4deg); opacity: 1; } }
+        .plus-one-badge { transform-origin: center; transform-box: fill-box; animation: plusOneFloat 2.2s ease-in-out infinite; }
+
+        @keyframes orbitSpinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .p03-orbit-cw { transform-origin: 100px 100px; animation: orbitSpinSlow 36s linear infinite; }
+
+        @keyframes orbPulse { 0%, 100% { transform: scale(0.92); opacity: 0.8; } 50% { transform: scale(1.08); opacity: 1; } }
+        .p03-orb-blue { transform-origin: center; transform-box: fill-box; animation: orbPulse 4.8s ease-in-out infinite; }
+        .p03-orb-yellow { transform-origin: center; transform-box: fill-box; animation: orbPulse 5.6s ease-in-out infinite 1s; }
+
+        /* =========================================================
+           3D 展場容器與內嵌控制面板樣式 (來自 3d.html)
+           ========================================================= */
+        #viewer-3d-wrapper {
+            position: relative;
+            width: 100%;
+            height: 620px;
+            background: #eef5f9;
+            overflow: hidden;
+        }
+        @media (max-width: 768px) {
+            #viewer-3d-wrapper { height: 500px; }
+        }
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+            display: block;
+            position: relative;
+            cursor: grab;
+        }
+        #canvas-container:active { cursor: grabbing; }
+
+        .glass-3d {
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 8px 28px rgba(72, 128, 152, 0.14);
+        }
+        .glass-btn-3d {
+            background: rgba(255, 255, 255, 0.82);
+            border: 1px solid rgba(141, 198, 217, 0.55);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .glass-btn-3d:hover {
+            background: #ffffff;
+            box-shadow: 0 4px 12px rgba(141, 198, 217, 0.3);
+        }
+        .glass-btn-3d.active {
+            background: linear-gradient(135deg, #5da7c2 0%, #8dc6d9 100%);
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 4px 14px rgba(93, 167, 194, 0.4);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .custom-scroll::-webkit-scrollbar { width: 5px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(141, 198, 217, 0.6); border-radius: 99px; }
+
+        #custom-panel-3d {
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+        }
+        #custom-panel-3d.closed {
+            transform: translateX(115%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        #info-card-3d {
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+        }
+        #info-card-3d.closed {
+            transform: translateX(-115%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        input[type="range"] { accent-color: #6ab0c9; }
+    </style>
+</head>
+<body class="text-ocean-deep selection:bg-aqua-soft selection:text-ocean-deep">
+
+    <!-- DRIFTING SEA BUBBLE PARTICLES -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+        <span class="sea-bubble" style="left:7%; width:14px; height:14px; animation-duration:18s; animation-delay:0s;"></span>
+        <span class="sea-bubble" style="left:19%; width:8px; height:8px; animation-duration:14s; animation-delay:3s;"></span>
+        <span class="sea-bubble" style="left:36%; width:18px; height:18px; animation-duration:23s; animation-delay:1.5s;"></span>
+        <span class="sea-bubble" style="left:54%; width:10px; height:10px; animation-duration:16s; animation-delay:5s;"></span>
+        <span class="sea-bubble" style="left:72%; width:16px; height:16px; animation-duration:21s; animation-delay:2s;"></span>
+        <span class="sea-bubble" style="left:87%; width:11px; height:11px; animation-duration:17s; animation-delay:6s;"></span>
+    </div>
+
+    <!-- FIXED LAYERED OCEAN WAVES AT BOTTOM -->
+    <div class="fixed bottom-0 left-0 right-0 pointer-events-none z-0 overflow-hidden h-32 sm:h-40 opacity-70" aria-hidden="true">
+        <div class="wave-track-a h-full flex">
+            <svg viewBox="0 0 1200 160" preserveAspectRatio="none" class="w-1/2 h-full shrink-0">
+                <path d="M0,78 C150,40 300,118 450,82 C600,46 750,112 900,76 C1050,42 1120,96 1200,78 L1200,160 L0,160 Z" fill="#BCE0EF" fill-opacity="0.44"/>
+            </svg>
+            <svg viewBox="0 0 1200 160" preserveAspectRatio="none" class="w-1/2 h-full shrink-0">
+                <path d="M0,78 C150,40 300,118 450,82 C600,46 750,112 900,76 C1050,42 1120,96 1200,78 L1200,160 L0,160 Z" fill="#BCE0EF" fill-opacity="0.44"/>
+            </svg>
+        </div>
+        <div class="wave-track-b h-full flex absolute inset-0 top-5">
+            <svg viewBox="0 0 1200 160" preserveAspectRatio="none" class="w-1/2 h-full shrink-0">
+                <path d="M0,88 C200,126 360,52 600,88 C840,124 1020,54 1200,88 L1200,160 L0,160 Z" fill="#9EC8DC" fill-opacity="0.34"/>
+            </svg>
+            <svg viewBox="0 0 1200 160" preserveAspectRatio="none" class="w-1/2 h-full shrink-0">
+                <path d="M0,88 C200,126 360,52 600,88 C840,124 1020,54 1200,88 L1200,160 L0,160 Z" fill="#9EC8DC" fill-opacity="0.34"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- STICKY FROSTED SEA-GLASS HEADER -->
+    <header class="sticky top-0 z-50 bg-seafoam/80 backdrop-blur-md border-b border-hairline">
+        <div class="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+            <a href="#p01" class="flex items-center gap-2.5 group shrink-0">
+                <span class="w-8 h-8 rounded-full border border-ocean-blue bg-white/85 flex items-center justify-center text-ocean-blue text-sm font-medium group-hover:bg-ocean-blue group-hover:text-white transition-colors">∞</span>
+                <span class="text-sm font-maru font-medium tracking-wider text-ocean-deep">寶寶的藍色調</span>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-6 text-xs tracking-wider text-ocean-muted font-maru">
+                <a href="#p01" class="hover:text-ocean-blue transition-colors">P.01 序曲</a>
+                <a href="#p02" class="hover:text-ocean-blue transition-colors">P.02 水波燈</a>
+                <a href="#p03" class="hover:text-ocean-blue transition-colors">P.03 情緒調頻</a>
+                <a href="#works" class="hover:text-ocean-blue transition-colors">01–07 作品</a>
+                <a href="#floorplan" class="hover:text-ocean-blue transition-colors">3D 展場導覽</a>
+                <a href="#souvenir" class="hover:text-ocean-blue transition-colors">明信片</a>
+            </nav>
+
+            <button onclick="toggleOceanNoise()" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-hairline bg-pure-white/90 hover:border-ocean-blue text-xs font-maru text-ocean-deep transition-colors cursor-pointer shrink-0">
+                <span class="sound-bars flex items-end gap-[2px] h-3">
+                    <span class="eq1 w-[2px] h-1 bg-ocean-blue rounded-full"></span>
+                    <span class="eq2 w-[2px] h-2 bg-ocean-blue rounded-full"></span>
+                    <span class="eq3 w-[2px] h-1 bg-ocean-blue rounded-full"></span>
+                </span>
+                <span class="audio-label whitespace-nowrap">海浪白噪音 OFF</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="relative z-10 w-full">
+
+        <!-- P.01 -->
+        <section id="p01" class="w-full min-h-[85vh] py-16 md:py-24 px-6 md:px-12 flex flex-col justify-center">
+            <div class="max-w-6xl mx-auto w-full">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+                    <div class="lg:col-span-6 space-y-5">
+                        <p class="font-serif italic text-xl sm:text-2xl text-ocean-blue">Baby's Blue Tone</p>
+                        <h1 class="text-4xl sm:text-5xl lg:text-[56px] font-maru font-medium tracking-wide text-ocean-deep leading-tight">
+                            寶寶的藍色調
+                        </h1>
+                        <p class="text-base sm:text-lg font-maru text-ocean-blue tracking-wide">
+                            把大海的呼吸與溫柔裝進空間裡
+                        </p>
+                        <p class="text-sm sm:text-[15px] text-ocean-muted leading-[2] max-w-lg">
+                            一場關於輕盈、舒適與好玩的產品設計個展。在粉霧天藍、海泡白與柔和淡黃交織的海洋星象手冊裡，陪你聽見浪潮與水波，找回像孩子般純粹的驚嘆。
+                        </p>
+
+                        <div class="flex flex-wrap items-center gap-3.5 pt-3">
+                            <a href="#works" class="px-6 py-2.5 rounded-full bg-ocean-blue text-pure-white hover:bg-ocean-deep text-xs sm:text-sm font-maru tracking-wider transition-colors">
+                                瀏覽 01–07 作品
+                            </a>
+                            <a href="#floorplan" class="px-6 py-2.5 rounded-full border border-hairline-strong bg-pure-white/90 hover:border-ocean-blue text-xs sm:text-sm font-maru text-ocean-deep tracking-wider transition-colors">
+                                3D 空間導覽
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-6 flex items-center justify-center">
+                        <div class="w-full max-w-[460px] mx-auto aspect-[4/3]">
+                            <svg viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet" class="w-full h-full block overflow-visible">
+                                <defs>
+                                    <radialGradient id="heroBubbleBlue" cx="35%" cy="30%" r="70%">
+                                        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+                                        <stop offset="55%" stop-color="#B5DAEA" stop-opacity="0.52"/>
+                                        <stop offset="100%" stop-color="#6AB2D4" stop-opacity="0.28"/>
+                                    </radialGradient>
+                                    <radialGradient id="heroBubbleYellow" cx="35%" cy="30%" r="70%">
+                                        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+                                        <stop offset="55%" stop-color="#F8F9DF" stop-opacity="0.72"/>
+                                        <stop offset="100%" stop-color="#E5E7A0" stop-opacity="0.52"/>
+                                    </radialGradient>
+                                    <linearGradient id="p01WaveBack" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" stop-color="#6AB2D4" stop-opacity="0.26"/>
+                                        <stop offset="100%" stop-color="#6AB2D4" stop-opacity="0.0"/>
+                                    </linearGradient>
+                                    <linearGradient id="p01WaveFront" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" stop-color="#9EC8DC" stop-opacity="0.42"/>
+                                        <stop offset="100%" stop-color="#C6D9E5" stop-opacity="0.0"/>
+                                    </linearGradient>
+                                </defs>
+
+                                <circle cx="210" cy="128" r="88" fill="none" stroke="#C6D9E5" stroke-width="1" stroke-dasharray="3 5" opacity="0.75"/>
+                                <path d="M98 66 L100 72 L106 74 L100 76 L98 82 L96 76 L90 74 L96 72 Z" fill="#E5E7A0" class="twinkle-1"/>
+                                <path d="M322 76 L324 81 L329 83 L324 85 L322 90 L320 85 L315 83 L320 81 Z" fill="#6AB2D4" opacity="0.65" class="twinkle-2"/>
+
+                                <g class="p01-bubble-a">
+                                    <circle cx="152" cy="108" r="28" fill="url(#heroBubbleBlue)" stroke="#FFFFFF" stroke-width="1.2"/>
+                                    <ellipse cx="142" cy="97" rx="7" ry="3.5" transform="rotate(-28 142 97)" fill="#FFFFFF" opacity="0.88"/>
+                                </g>
+                                <g class="p01-bubble-b">
+                                    <circle cx="268" cy="86" r="22" fill="url(#heroBubbleYellow)" stroke="#FFFFFF" stroke-width="1.2"/>
+                                    <ellipse cx="260" cy="77" rx="5.5" ry="2.8" transform="rotate(-28 260 77)" fill="#FFFFFF" opacity="0.88"/>
+                                </g>
+                                <g class="p01-bubble-c">
+                                    <circle cx="218" cy="138" r="38" fill="url(#heroBubbleBlue)" stroke="#FFFFFF" stroke-width="1.4"/>
+                                    <ellipse cx="204" cy="123" rx="9.5" ry="4.5" transform="rotate(-28 204 123)" fill="#FFFFFF" opacity="0.85"/>
+                                    <circle cx="236" cy="155" r="3.5" fill="#FFFFFF" opacity="0.7"/>
+                                </g>
+                                <g class="p01-bubble-a">
+                                    <circle cx="116" cy="154" r="11" fill="url(#heroBubbleYellow)" stroke="#FFFFFF" stroke-width="1"/>
+                                    <circle cx="298" cy="150" r="14" fill="url(#heroBubbleBlue)" stroke="#FFFFFF" stroke-width="1"/>
+                                    <circle cx="202" cy="72" r="8" fill="#FFFFFF" stroke="#6AB2D4" stroke-width="0.9" opacity="0.78"/>
+                                    <circle cx="318" cy="118" r="5" fill="#EBF6FA" stroke="#6AB2D4" stroke-width="0.8" opacity="0.75"/>
+                                </g>
+
+                                <g class="p01-wave-a">
+                                    <path d="M-24 222 Q46 205 116 222 T256 222 T396 222 T460 222 L460 300 L-24 300 Z" fill="url(#p01WaveBack)"/>
+                                    <path d="M-24 222 Q46 205 116 222 T256 222 T396 222 T460 222" fill="none" stroke="#6AB2D4" stroke-width="1.3" opacity="0.55"/>
+                                </g>
+                                <g class="p01-wave-b">
+                                    <path d="M-24 250 Q56 234 136 250 T296 250 T456 250 L456 300 L-24 300 Z" fill="url(#p01WaveFront)"/>
+                                    <path d="M-24 250 Q56 234 136 250 T296 250 T456 250" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity="0.8"/>
+                                </g>
+                                <path d="M36 276 Q116 266 196 276 T356 276" fill="none" stroke="#6AB2D4" stroke-width="1" stroke-dasharray="4 6" opacity="0.45"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- P.02 -->
+        <section id="p02" class="w-full min-h-[85vh] py-16 md:py-24 px-6 md:px-12 flex flex-col justify-center bg-pure-white/40">
+            <div class="max-w-6xl mx-auto w-full">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+                    <div class="lg:col-span-5 flex justify-center">
+                        <div class="w-full max-w-[300px] aspect-square flex items-center justify-center">
+                            <svg viewBox="0 0 240 240" preserveAspectRatio="xMidYMid meet" class="w-full h-full block overflow-visible">
+                                <defs>
+                                    <linearGradient id="p02SeaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" stop-color="#6AB2D4" stop-opacity="0.22"/>
+                                        <stop offset="100%" stop-color="#6AB2D4" stop-opacity="0.0"/>
+                                    </linearGradient>
+                                    <radialGradient id="p02LampGlow" cx="50%" cy="50%" r="50%">
+                                        <stop offset="0%" stop-color="#E5E7A0" stop-opacity="0.85"/>
+                                        <stop offset="55%" stop-color="#6AB2D4" stop-opacity="0.32"/>
+                                        <stop offset="100%" stop-color="#6AB2D4" stop-opacity="0"/>
+                                    </radialGradient>
+                                </defs>
+                                <path d="M-10 168 Q68 160 120 168 T250 168 L250 232 L-10 232 Z" fill="url(#p02SeaGrad)"/>
+                                <path d="M-10 168 Q68 160 120 168 T250 168" fill="none" stroke="#6AB2D4" stroke-width="1.2" opacity="0.5"/>
+                                <g stroke="#6AB2D4" stroke-width="1.5" stroke-linecap="round" opacity="0.62">
+                                    <g class="rain-drop-1"><line x1="48" y1="22" x2="42" y2="38"/><line x1="108" y1="18" x2="102" y2="34"/><line x1="186" y1="26" x2="180" y2="42"/></g>
+                                    <g class="rain-drop-2"><line x1="76" y1="32" x2="70" y2="48"/><line x1="146" y1="24" x2="140" y2="40"/></g>
+                                    <g class="rain-drop-3"><line x1="36" y1="62" x2="30" y2="78"/><line x1="196" y1="56" x2="190" y2="72"/></g>
+                                </g>
+                                <ellipse cx="176" cy="188" rx="40" ry="11" fill="url(#p02LampGlow)"/>
+                                <ellipse cx="176" cy="188" rx="25" ry="6.5" fill="none" stroke="#6AB2D4" stroke-width="1.1" class="fp-r1"/>
+                                <ellipse cx="176" cy="188" rx="25" ry="6.5" fill="none" stroke="#E5E7A0" stroke-width="1.1" class="fp-r2"/>
+                                <rect x="165" y="172" width="22" height="15" rx="5" fill="#FFFFFF" stroke="#6AB2D4" stroke-width="1.3"/>
+                                <ellipse cx="176" cy="172" rx="11" ry="3.2" fill="#F8F9DF" stroke="#6AB2D4" stroke-width="1.1"/>
+                                <text x="176" y="212" text-anchor="middle" font-size="8.5" fill="#2F5569" font-family="Noto Sans TC, sans-serif">Ø7.5 × H6 cm</text>
+                                <g class="dog-breathe">
+                                    <path d="M62 182 C55 168, 57 148, 69 139 C78 132, 102 132, 111 139 C123 148, 125 168, 118 182 C113 190, 104 193, 96 189 C92 194, 88 194, 84 189 C76 193, 67 190, 62 182 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+                                    <path d="M68 176 C74 183, 106 183, 112 176 C115 167, 113 157, 106 152 C99 162, 81 162, 74 152 C67 157, 65 167, 68 176 Z" fill="#EBF6FA"/>
+                                    <ellipse cx="77" cy="187" rx="6.5" ry="5" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.6"/>
+                                    <ellipse cx="103" cy="187" rx="6.5" ry="5" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.6"/>
+                                    <path d="M53 102 C39 104, 34 118, 39 130 C42 137, 51 137, 58 131" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M127 102 C141 104, 146 118, 141 130 C138 137, 129 137, 122 131" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M52 116 C47 100, 58 86, 72 86 C79 75, 101 75, 108 86 C122 86, 133 100, 128 116 C134 128, 126 140, 114 140 C106 147, 74 147, 66 140 C54 140, 46 128, 52 116 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+                                    <path d="M58 129 C66 138, 114 138, 122 129 C117 137, 107 142, 90 142 C73 142, 63 137, 58 129 Z" fill="#E1EFF6"/>
+                                    <ellipse cx="80" cy="110" rx="6.2" ry="8.8" fill="#1E293B"/>
+                                    <ellipse cx="100" cy="110" rx="6.2" ry="8.8" fill="#1E293B"/>
+                                    <circle cx="78" cy="106" r="2.4" fill="#FFFFFF"/>
+                                    <circle cx="98" cy="106" r="2.4" fill="#FFFFFF"/>
+                                    <ellipse cx="90" cy="120" rx="6" ry="3.8" fill="#1E293B"/>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7 space-y-5">
+                        <p class="text-[11px] tracking-[0.22em] text-ocean-blue uppercase">FIG. 01 — 海邊下雨小狗導覽員</p>
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-maru font-medium text-ocean-deep leading-snug">
+                            聽見海浪跟細雨了嗎？
+                        </h2>
+                        <div class="editorial-panel rounded-2xl p-6 sm:p-8 space-y-5">
+                            <p class="text-sm sm:text-[15px] text-ocean-muted leading-[1.9]">
+                                展場中央吊掛著 <strong class="text-ocean-deep font-medium">Ø7.5 × H6 cm 水波光燈</strong>，將細碎動態的水紋投影在淺灰白微水泥地板與圓形主台上。打開溫柔的海浪白噪音，跟著小狗一起在水波光裡發呆吧。
+                            </p>
+                            <div class="pt-1">
+                                <button onclick="toggleOceanNoise()" class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full border border-ocean-blue bg-sky-mist hover:bg-ocean-blue hover:text-pure-white text-xs sm:text-sm font-maru text-ocean-deep transition-colors cursor-pointer">
+                                    <span class="w-2 h-2 rounded-full bg-current"></span>
+                                    <span class="guide-audio-label">開啟海浪白噪音</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- P.03 -->
+        <section id="p03" class="w-full min-h-[85vh] py-16 md:py-24 px-6 md:px-12 flex flex-col justify-center">
+            <div class="max-w-6xl mx-auto w-full">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+                    <div class="lg:col-span-6 order-2 lg:order-1 space-y-6">
+                        <div>
+                            <p class="text-[11px] tracking-[0.22em] text-ocean-blue uppercase mb-2">EXHIBITION GUIDE · 02</p>
+                            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-maru font-medium text-ocean-deep leading-snug">
+                                比起單純的實用主義，<br>我更致力於賦予作品<span class="text-ocean-blue">好玩有趣的靈魂</span>。
+                            </h2>
+                        </div>
+
+                        <div class="editorial-panel rounded-2xl p-6 sm:p-8 space-y-5">
+                            <p class="text-base sm:text-lg font-maru text-ocean-deep leading-relaxed">
+                                「今天的你，想調配哪一種海邊的寶寶藍呢？+1！」
+                            </p>
+                            <div class="grid grid-cols-2 gap-3 text-xs">
+                                <div class="bg-sky-mist/75 border border-hairline p-3.5 rounded-xl">
+                                    <span class="text-[10px] text-ocean-blue block mb-0.5">01 · 外觀好看</span>
+                                    <span class="text-ocean-deep font-maru">柔和海洋藍色調</span>
+                                </div>
+                                <div class="bg-sky-mist/75 border border-hairline p-3.5 rounded-xl">
+                                    <span class="text-[10px] text-ocean-blue block mb-0.5">02 · 互動反饋</span>
+                                    <span class="text-ocean-deep font-maru">視聽觸覺即時回應</span>
+                                </div>
+                                <div class="bg-sky-mist/75 border border-hairline p-3.5 rounded-xl">
+                                    <span class="text-[10px] text-ocean-blue block mb-0.5">03 · 療癒</span>
+                                    <span class="text-ocean-deep font-maru">晃動旋轉與波紋</span>
+                                </div>
+                                <div class="bg-sun-soft border border-sun-yellow p-3.5 rounded-xl">
+                                    <span class="text-[10px] text-ocean-deep block mb-0.5">04 · 意想不到的驚喜</span>
+                                    <span class="text-ocean-deep font-maru">「居然可以這樣？！」</span>
+                                </div>
+                            </div>
+                            <div class="pt-1">
+                                <a href="#souvenir" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-sun-yellow hover:bg-ocean-blue hover:text-pure-white text-xs sm:text-sm font-maru text-ocean-deep transition-colors">
+                                    <span>調配我的寶寶藍 · 前往明信片 ↓</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-6 order-1 lg:order-2 flex items-center justify-center">
+                        <div class="w-full max-w-sm sm:max-w-[360px] aspect-square flex items-center justify-center">
+                            <svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid meet" class="w-full h-full block overflow-visible">
+                                <defs>
+                                    <radialGradient id="p03BlueOrb" cx="40%" cy="35%" r="65%">
+                                        <stop offset="0%" stop-color="#FFFFFF"/>
+                                        <stop offset="55%" stop-color="#EBF6FA"/>
+                                        <stop offset="100%" stop-color="#6AB2D4" stop-opacity="0.9"/>
+                                    </radialGradient>
+                                    <radialGradient id="p03YellowOrb" cx="40%" cy="35%" r="65%">
+                                        <stop offset="0%" stop-color="#FFFFFF"/>
+                                        <stop offset="55%" stop-color="#F8F9DF"/>
+                                        <stop offset="100%" stop-color="#E5E7A0" stop-opacity="0.95"/>
+                                    </radialGradient>
+                                </defs>
+                                <g class="p03-orbit-cw">
+                                    <circle cx="100" cy="100" r="80" fill="none" stroke="#9EC8DC" stroke-width="1" stroke-dasharray="3 5" opacity="0.8"/>
+                                    <circle cx="100" cy="20" r="7.5" fill="url(#p03BlueOrb)" stroke="#6AB2D4" stroke-width="0.8" class="p03-orb-blue"/>
+                                    <circle cx="180" cy="100" r="6.5" fill="url(#p03YellowOrb)" stroke="#E5E7A0" stroke-width="0.8" class="p03-orb-yellow"/>
+                                    <circle cx="20" cy="100" r="5" fill="#EBF6FA" stroke="#6AB2D4" stroke-width="0.8"/>
+                                    <path d="M100 175 L102 180 L107 182 L102 184 L100 189 L98 184 L93 182 L98 180 Z" fill="#E5E7A0"/>
+                                </g>
+                                <g class="p01-bubble-a">
+                                    <circle cx="38" cy="54" r="7" fill="url(#p03BlueOrb)" stroke="#FFFFFF" stroke-width="0.9" opacity="0.88"/>
+                                    <circle cx="166" cy="52" r="8" fill="url(#p03YellowOrb)" stroke="#FFFFFF" stroke-width="0.9" opacity="0.85"/>
+                                </g>
+                                <g class="p01-bubble-b">
+                                    <circle cx="170" cy="70" r="3.5" fill="#FFFFFF" stroke="#6AB2D4" stroke-width="0.8" opacity="0.8"/>
+                                    <circle cx="34" cy="142" r="6" fill="url(#p03BlueOrb)" stroke="#FFFFFF" stroke-width="0.8" opacity="0.8"/>
+                                    <circle cx="162" cy="146" r="9" fill="url(#p03BlueOrb)" stroke="#FFFFFF" stroke-width="0.9" opacity="0.78"/>
+                                </g>
+                                <g class="p01-wave-a">
+                                    <path d="M22 178 Q62 168 100 178 T178 178" fill="none" stroke="#6AB2D4" stroke-width="1.3" stroke-linecap="round" opacity="0.55"/>
+                                </g>
+                                <g class="plus-one-badge">
+                                    <rect x="81" y="24" width="38" height="22" rx="11" fill="#F8F9DF" stroke="#1E293B" stroke-width="2"/>
+                                    <text x="100" y="39.5" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B" font-family="Zen Maru Gothic, sans-serif">+1</text>
+                                </g>
+                                <g class="dog-bounce">
+                                    <path d="M68 106 C58 92, 54 78, 64 74 C72 70, 78 84, 78 100" fill="#FFFFFF" stroke="#1E293B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M132 106 C142 92, 146 78, 136 74 C128 70, 122 84, 122 100" fill="#FFFFFF" stroke="#1E293B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <line x1="48" y1="84" x2="48" y2="104" stroke="#6AB2D4" stroke-width="1.8" stroke-linecap="round"/>
+                                    <line x1="152" y1="84" x2="152" y2="104" stroke="#6AB2D4" stroke-width="1.8" stroke-linecap="round"/>
+                                    <path d="M74 156 C69 142, 72 122, 82 116 L118 116 C128 122, 131 142, 126 156 C122 164, 78 164, 74 156 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="3" stroke-linejoin="round"/>
+                                    <path d="M80 151 C85 157, 115 157, 120 151 C116 142, 84 142, 80 151 Z" fill="#EBF6FA"/>
+                                    <path d="M68 96 C58 98, 54 108, 59 116 C62 121, 69 120, 72 114" fill="#FFFFFF" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                                    <path d="M132 96 C142 98, 146 108, 141 116 C138 121, 131 120, 128 114" fill="#FFFFFF" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                                    <path d="M67 104 C63 90, 72 78, 84 78 C90 69, 110 69, 116 78 C128 78, 137 90, 133 104 C138 114, 131 124, 121 124 C114 130, 86 130, 79 124 C69 124, 62 114, 67 104 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="3" stroke-linejoin="round"/>
+                                    <path d="M72 115 C79 123, 121 123, 128 115 C124 122, 115 126, 100 126 C85 126, 76 122, 72 115 Z" fill="#E1EFF6"/>
+                                    <ellipse cx="91" cy="98" rx="5.5" ry="7.8" fill="#1E293B"/>
+                                    <ellipse cx="109" cy="98" rx="5.5" ry="7.8" fill="#1E293B"/>
+                                    <circle cx="89.5" cy="94.5" r="2.2" fill="#FFFFFF"/>
+                                    <circle cx="107.5" cy="94.5" r="2.2" fill="#FFFFFF"/>
+                                    <ellipse cx="100" cy="107" rx="5.5" ry="3.5" fill="#1E293B"/>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 01–07 WORKS -->
+        <section id="works" class="w-full py-16 md:py-24 px-6 md:px-12 bg-pure-white/35">
+            <div class="max-w-6xl mx-auto space-y-10">
+                <div class="flex flex-wrap items-end justify-between gap-4 pb-4">
+                    <div>
+                        <p class="text-[10px] tracking-[0.22em] text-ocean-blue uppercase mb-1">Ocean Booklet Archive • 01–07</p>
+                        <h2 class="text-2xl sm:text-3xl font-maru font-medium text-ocean-deep tracking-wide">互動作品星象冊</h2>
+                    </div>
+                    <p class="text-xs text-ocean-muted">點擊任一張海玻璃卡片或 More ⊕，展開玩法指南</p>
+                </div>
+
+                <div id="worksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================
+             3D INTERACTIVE EXHIBITION SPACE (REPLACED FROM 3d.html)
+             ======================================================== -->
+        <section id="floorplan" class="w-full py-16 md:py-24 px-6 md:px-12">
+            <div class="max-w-6xl mx-auto space-y-6">
+                <div class="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <p class="text-[10px] tracking-[0.22em] text-ocean-blue uppercase mb-1">3D Spatial Tour • Interactive Model</p>
+                        <h2 class="text-2xl sm:text-3xl font-maru font-medium text-ocean-deep tracking-wide">3D 展場空間導覽</h2>
+                    </div>
+                    <p class="text-xs text-ocean-muted">拖曳旋轉視角・切換第一人稱漫遊・點擊展品可即時更換圖片與說明</p>
+                </div>
+
+                <div class="editorial-panel rounded-3xl overflow-hidden shadow-lg">
+                    <div id="viewer-3d-wrapper">
+                        <!-- 3D 畫布容器 -->
+                        <div id="canvas-container"></div>
+
+                        <!-- 3D 區域頂部工具列 -->
+                        <div class="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
+                            <div class="glass-3d pointer-events-auto rounded-2xl px-3.5 py-2 flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#7dc0d6] to-[#f0bfc9] flex items-center justify-center text-white font-bold text-xs shadow-inner">
+                                    藍
+                                </div>
+                                <div>
+                                    <h3 class="text-xs sm:text-sm font-bold text-[#244c5e] leading-tight">寶寶的藍色調 3D 展場</h3>
+                                    <p class="text-[10px] text-[#5d8b9e]">Baby's Blue Tone • Interactive</p>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-1.5 pointer-events-auto">
+                                <div class="glass-3d rounded-2xl p-1 flex items-center gap-1">
+                                    <button id="btn-mode-orbit" class="glass-btn-3d active rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-[#2c5c70]">
+                                        📦 模型俯瞰
+                                    </button>
+                                    <button id="btn-mode-fpv" class="glass-btn-3d rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-[#2c5c70]">
+                                        🚶 第一人稱漫遊
+                                    </button>
+                                </div>
+
+                                <button id="btn-figures" class="glass-3d glass-btn-3d rounded-2xl px-2.5 py-1.5 text-[11px] font-medium text-[#2c5c70]">
+                                    👥 隱藏人偶
+                                </button>
+
+                                <button id="btn-toggle-panel" class="glass-btn-3d active rounded-2xl px-3 py-1.5 text-[11px] font-semibold flex items-center gap-1">
+                                    <span>⚙️</span><span>自訂與燈光</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 操作提示 -->
+                        <div class="absolute top-16 left-3 z-10 pointer-events-none hidden sm:block">
+                            <div class="glass-3d rounded-xl px-3 py-1 text-[11px] text-[#3c6c80]">
+                                <span id="hint-text">🖱️ <b>拖曳</b> 旋轉 • <b>滾輪</b> 縮放 • <b>點擊展品</b> 更換圖片與說明</span>
+                            </div>
+                        </div>
+
+                        <!-- 左側：點擊展品時彈出的導覽與即時編輯卡片 -->
+                        <aside id="info-card-3d" class="closed absolute z-30 top-24 left-3 bottom-16 w-[260px] sm:w-72 glass-3d rounded-3xl p-4 flex flex-col max-h-[70%] overflow-y-auto custom-scroll">
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <div>
+                                    <span id="info-tag" class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#8dc6d9]/30 text-[#2e677e] mb-1">展區導覽</span>
+                                    <h4 id="info-title" class="text-sm font-bold text-[#1f4556]">展品名稱</h4>
+                                </div>
+                                <button id="btn-close-info" class="w-6 h-6 rounded-full bg-white/80 hover:bg-white flex items-center justify-center text-[#3a6c80] font-bold text-xs shadow-sm">✕</button>
+                            </div>
+                            <div class="h-px w-full bg-[#8dc6d9]/40 my-2"></div>
+                            <div class="space-y-2.5 text-xs">
+                                <div>
+                                    <label class="block text-[#4b7587] font-medium mb-1">展品名稱</label>
+                                    <input id="edit-info-title" type="text" class="w-full rounded-xl border border-[#bddae5] bg-white/80 px-2.5 py-1.5 text-[#244c5e] focus:outline-none focus:ring-2 focus:ring-[#8dc6d9]" />
+                                </div>
+                                <div>
+                                    <label class="block text-[#4b7587] font-medium mb-1">展品說明文字</label>
+                                    <textarea id="edit-info-desc" rows="3" class="w-full rounded-xl border border-[#bddae5] bg-white/80 px-2.5 py-1.5 text-[#244c5e] focus:outline-none focus:ring-2 focus:ring-[#8dc6d9]"></textarea>
+                                </div>
+                                <div class="flex flex-col gap-1.5 pt-1">
+                                    <label class="glass-btn-3d rounded-xl px-3 py-1.5 text-center font-semibold text-[#24596e] cursor-pointer block">
+                                        🖼️ 更換此展品圖片
+                                        <input id="info-upload-input" type="file" accept="image/*" class="hidden" />
+                                    </label>
+                                    <button id="btn-save-info" class="w-full rounded-xl bg-[#68aec6] hover:bg-[#579bb2] text-white font-semibold py-1.5 transition">
+                                        儲存文字修改
+                                    </button>
+                                </div>
+                            </div>
+                        </aside>
+
+                        <!-- 右側：可收合「自訂圖片與燈光」控制面板 (預設收合讓畫面更開闊) -->
+                        <aside id="custom-panel-3d" class="closed absolute z-30 top-16 right-3 bottom-16 w-[270px] sm:w-[300px] glass-3d rounded-3xl flex flex-col overflow-hidden">
+                            <div class="px-4 py-2.5 border-b border-[#cbe3ec]/70 flex items-center justify-between bg-white/40">
+                                <h4 class="text-xs font-bold text-[#244c5e] flex items-center gap-1.5">✨ 自訂展場與燈光</h4>
+                                <button id="btn-close-panel" class="w-6 h-6 rounded-full bg-white/80 hover:bg-white flex items-center justify-center text-[#3a6c80] font-bold text-xs">✕</button>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-1 p-1.5 bg-[#edf5f8]/70 border-b border-[#d4e8f0]">
+                                <button data-tab="tab-light" class="tab-btn active glass-btn-3d rounded-xl py-1 text-[11px] font-semibold">💡 燈光</button>
+                                <button data-tab="tab-walls" class="tab-btn glass-btn-3d rounded-xl py-1 text-[11px] font-semibold">🖼️ 牆壁圖片</button>
+                                <button data-tab="tab-products" class="tab-btn glass-btn-3d rounded-xl py-1 text-[11px] font-semibold">🎁 產品圖片</button>
+                            </div>
+
+                            <div class="p-3 overflow-y-auto custom-scroll flex-1 space-y-3">
+                                <div id="tab-light" class="tab-content space-y-3">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-[#315d70] mb-1.5">展場總燈光模式</label>
+                                        <div class="grid grid-cols-3 gap-1">
+                                            <button data-lightmode="bright" class="lightmode-btn active glass-btn-3d rounded-xl py-1.5 text-[11px] font-medium">☀️ 明亮</button>
+                                            <button data-lightmode="ambient" class="lightmode-btn glass-btn-3d rounded-xl py-1.5 text-[11px] font-medium">🌤️ 微光</button>
+                                            <button data-lightmode="night" class="lightmode-btn glass-btn-3d rounded-xl py-1.5 text-[11px] font-medium">🌙 夜間</button>
+                                        </div>
+                                    </div>
+                                    <div class="bg-white/60 rounded-2xl p-2.5 border border-white space-y-1.5">
+                                        <div class="flex justify-between text-[11px] font-medium text-[#315d70]">
+                                            <span>整體亮度調整</span>
+                                            <span id="brightness-val">100%</span>
+                                        </div>
+                                        <input id="slider-brightness" type="range" min="30" max="160" value="100" class="w-full" />
+                                    </div>
+                                    <div class="bg-white/60 rounded-2xl p-2.5 border border-white flex items-center justify-between">
+                                        <div>
+                                            <p class="text-[11px] font-semibold text-[#315d70]">展台重點聚光燈</p>
+                                            <p class="text-[10px] text-[#668f9e]">加強展台立體補光</p>
+                                        </div>
+                                        <button id="btn-spotlights" class="glass-btn-3d active rounded-xl px-2.5 py-1 text-[11px] font-semibold">開啟中</button>
+                                    </div>
+                                </div>
+
+                                <div id="tab-walls" class="tab-content hidden space-y-2">
+                                    <p class="text-[10px] text-[#557e8f]">選擇圖片即可即時貼到對應的展場牆面上。</p>
+                                    <div class="bg-white/60 rounded-xl p-2 border border-white flex items-center justify-between gap-2">
+                                        <span class="text-[11px] font-semibold text-[#2d586a]">左側海浪牆</span>
+                                        <div class="flex gap-1">
+                                            <label class="glass-btn-3d rounded-lg px-2 py-0.5 text-[10px] font-medium cursor-pointer">上傳<input type="file" accept="image/*" class="hidden wall-upload" data-wall="left" /></label>
+                                            <button class="glass-btn-3d rounded-lg px-2 py-0.5 text-[10px] text-[#648b9c] wall-reset" data-wall="left">還原</button>
+                                        </div>
+                                    </div>
+                                    <div class="bg-white/60 rounded-xl p-2 border border-white flex items-center justify-between gap-2">
+                                        <span class="text-[11px] font-semibold text-[#2d586a]">後方主牆</span>
+                                        <div class="flex gap-1">
+                                            <label class="glass-btn-3d rounded-lg px-2 py-0.5 text-[10px] font-medium cursor-pointer">上傳<input type="file" accept="image/*" class="hidden wall-upload" data-wall="back" /></label>
+                                            <button class="glass-btn-3d rounded-lg px-2 py-0.5 text-[10px] text-[#648b9c] wall-reset" data-wall="back">還原</button>
+                                        </div>
+                                    </div>
+                                    <div class="bg-white/60 rounded-xl p-2 border border-white flex items-center justify-between gap-2">
+                                        <span class="text-[11px] font-semibold text-[#2d586a]">右側窗牆</span>
+                                        <div class="flex gap-1">
+                                            <label class="glass-btn-3d rounded-lg px-2 py-0.5 text-[10px] font-medium cursor-pointer">上傳<input type="file" accept="image/*" class="hidden wall-upload" data-wall="right" /></label>
+                                            <button class="glass-btn-3d rounded-lg px-2 py-0.5 text-[10px] text-[#648b9c] wall-reset" data-wall="right">還原</button>
+                                        </div>
+                                    </div>
+                                    <div class="bg-white/60 rounded-xl p-2 border border-white flex items-center justify-between gap-2">
+                                        <span class="text-[11px] font-semibold text-[#2d586a]">設計理念展板</span>
+                                        <div class="flex gap-1">
+                                            <label class="glass-btn-3d rounded-lg px-2 py-0.5 text-[10px] font-medium cursor-pointer">上傳<input type="file" accept="image/*" class="hidden wall-upload" data-wall="concept" /></label>
+                                            <button class="glass-btn-3d rounded-lg px-2 py-0.5 text-[10px] text-[#648b9c] wall-reset" data-wall="concept">還原</button>
+                                        </div>
+                                    </div>
+                                    <div class="bg-white/60 rounded-xl p-2 border border-white flex items-center justify-between gap-2">
+                                        <span class="text-[11px] font-semibold text-[#2d586a]">前方入口牆</span>
+                                        <div class="flex gap-1">
+                                            <label class="glass-btn-3d rounded-lg px-2 py-0.5 text-[10px] font-medium cursor-pointer">上傳<input type="file" accept="image/*" class="hidden wall-upload" data-wall="front" /></label>
+                                            <button class="glass-btn-3d rounded-lg px-2 py-0.5 text-[10px] text-[#648b9c] wall-reset" data-wall="front">還原</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="tab-products" class="tab-content hidden space-y-2">
+                                    <p class="text-[10px] text-[#557e8f]">上傳圖片後會立即貼上該展品座。</p>
+                                    <div id="product-upload-list" class="space-y-1.5"></div>
+                                </div>
+                            </div>
+                        </aside>
+
+                        <!-- 底部快速視角按鈕 -->
+                        <div class="absolute bottom-3 left-3 right-3 z-20 flex justify-center pointer-events-none">
+                            <div class="glass-3d pointer-events-auto rounded-2xl p-1 flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full">
+                                <button data-preset="overview" class="preset-btn glass-btn-3d active whitespace-nowrap rounded-xl px-2.5 py-1 text-[11px] font-medium text-[#2c5c70]">全場俯瞰</button>
+                                <button data-preset="entrance" class="preset-btn glass-btn-3d whitespace-nowrap rounded-xl px-2.5 py-1 text-[11px] font-medium text-[#2c5c70]">入口</button>
+                                <button data-preset="frontLeft" class="preset-btn glass-btn-3d whitespace-nowrap rounded-xl px-2.5 py-1 text-[11px] font-medium text-[#2c5c70]">左前展台</button>
+                                <button data-preset="pillar" class="preset-btn glass-btn-3d whitespace-nowrap rounded-xl px-2.5 py-1 text-[11px] font-medium text-[#2c5c70]">中央圓柱</button>
+                                <button data-preset="backCenter" class="preset-btn glass-btn-3d whitespace-nowrap rounded-xl px-2.5 py-1 text-[11px] font-medium text-[#2c5c70]">後中展台</button>
+                                <button data-preset="mosaic" class="preset-btn glass-btn-3d whitespace-nowrap rounded-xl px-2.5 py-1 text-[11px] font-medium text-[#2c5c70]">右側窗邊</button>
+                                <button data-preset="concept" class="preset-btn glass-btn-3d whitespace-nowrap rounded-xl px-2.5 py-1 text-[11px] font-medium text-[#2c5c70]">設計理念牆</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MOOD POSTCARD GENERATOR -->
+        <section id="souvenir" class="w-full py-16 md:py-24 px-6 md:px-12 bg-pure-white/35">
+            <div class="max-w-6xl mx-auto editorial-panel rounded-3xl overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-12">
+                    <div class="lg:col-span-5 p-8 sm:p-10 bg-sky-mist/55 border-b lg:border-b-0 lg:border-r border-hairline flex flex-col justify-between space-y-6">
+                        <div class="space-y-4">
+                            <div>
+                                <p class="text-[10px] tracking-[0.22em] text-ocean-blue uppercase mb-1">Take Home a Piece of Ocean</p>
+                                <h2 class="text-2xl font-maru font-medium text-ocean-deep mb-2">調配我的寶寶藍・海邊明信片</h2>
+                                <p class="text-xs text-ocean-muted leading-relaxed">
+                                    選一抹今天的大海色票，寫下一句想送給自己的小語，預覽專屬你的海邊紀念明信片。
+                                </p>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button onclick="setMood('#EBF6FA', '#6AB2D4', '晴空淺浪', this)" class="mood-btn flex items-center gap-2 px-3 py-2 rounded-xl border border-ocean-blue bg-pure-white text-xs font-maru text-ocean-deep font-medium cursor-pointer">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#6AB2D4]"></span> 晴空淺浪
+                                </button>
+                                <button onclick="setMood('#D6ECF4', '#7ABBD6', '小琉球海霧', this)" class="mood-btn flex items-center gap-2 px-3 py-2 rounded-xl border border-hairline bg-pure-white text-xs font-maru text-ocean-muted hover:border-ocean-blue cursor-pointer">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#7ABBD6]"></span> 小琉球海霧
+                                </button>
+                                <button onclick="setMood('#F8F9DF', '#E5E7A0', '陽光粼粼', this)" class="mood-btn flex items-center gap-2 px-3 py-2 rounded-xl border border-hairline bg-pure-white text-xs font-maru text-ocean-muted hover:border-ocean-blue cursor-pointer">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#E5E7A0]"></span> 陽光粼粼
+                                </button>
+                                <button onclick="setMood('#F0F6F9', '#9EC8DC', '海泡白藍', this)" class="mood-btn flex items-center gap-2 px-3 py-2 rounded-xl border border-hairline bg-pure-white text-xs font-maru text-ocean-muted hover:border-ocean-blue cursor-pointer">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#9EC8DC]"></span> 海泡白藍
+                                </button>
+                            </div>
+
+                            <div>
+                                <label for="noteInput" class="block text-[11px] font-maru text-ocean-deep mb-1">寫一句給自己的海邊小語（選填）</label>
+                                <input id="noteInput" type="text" maxlength="36" oninput="updateNote()" placeholder="例如：把煩惱交給浪花，今天慢慢來。"
+                                       class="w-full px-3.5 py-2.5 rounded-xl border border-hairline bg-pure-white text-xs text-ocean-deep focus:outline-none focus:border-ocean-blue"/>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-3">
+                            <button onclick="nextQuote()" class="px-4 py-2 rounded-full border border-hairline bg-pure-white hover:border-ocean-blue text-xs font-maru text-ocean-deep cursor-pointer transition-colors">
+                                ↻ 換一句安慰小語
+                            </button>
+                            <button onclick="showToast('已為你保存《寶寶的藍色調》海邊明信片 ✨')" class="px-5 py-2 rounded-full bg-ocean-blue text-pure-white hover:bg-ocean-deep text-xs font-maru cursor-pointer transition-colors">
+                                保存海邊明信片
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7 p-8 sm:p-12 bg-pure-white/90 flex items-center justify-center">
+                        <div id="postcard" class="w-full max-w-md border border-hairline p-8 sm:p-10 rounded-2xl relative overflow-hidden transition-colors duration-300 shadow-sm" style="background-color: #EBF6FA;">
+                            <svg class="w-8 h-8 absolute top-5 right-5 opacity-80" viewBox="0 0 40 40" preserveAspectRatio="xMidYMid meet" fill="none">
+                                <path d="M20 4L22.5 16.5L35 19L22.5 21.5L20 34L17.5 21.5L5 19L17.5 16.5Z" fill="#FFFFFF" stroke="#6AB2D4" stroke-width="0.9"/>
+                            </svg>
+                            <svg class="w-full h-6 absolute bottom-12 left-0 opacity-45 pointer-events-none" viewBox="0 0 400 30" preserveAspectRatio="none" fill="none">
+                                <path d="M0 15 Q50 4 100 15 T200 15 T300 15 T400 15" stroke="#6AB2D4" stroke-width="1.2"/>
+                            </svg>
+
+                            <div class="flex items-center justify-between text-[10px] tracking-[0.2em] text-ocean-muted pb-3 mb-7 border-b border-ocean-deep/10">
+                                <span>BABY'S BLUE TONE</span>
+                                <span id="cardMoodName">晴空淺浪</span>
+                            </div>
+
+                            <p id="cardQuote" class="text-2xl sm:text-3xl font-maru font-medium text-ocean-deep leading-snug mb-3">
+                                把大海的溫柔裝進口袋
+                            </p>
+                            <p id="cardSub" class="text-xs sm:text-sm text-ocean-muted leading-relaxed mb-12 relative z-10">
+                                像小琉球的海風一樣，順著水流走就剛剛好。
+                            </p>
+
+                            <div class="flex items-center justify-between text-[10px] tracking-widest text-ocean-muted pt-3 border-t border-ocean-deep/10">
+                                <span id="cardHex">#6AB2D4</span>
+                                <span>2026.01.05 • 陳怡琳</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="relative z-10 py-10 px-6 text-center text-xs tracking-[0.12em] text-ocean-muted bg-pure-white/75 backdrop-blur-md">
+        © 2026 寶寶的藍色調 BABY'S BLUE TONE · 南台科技大學產品設計系 陳怡琳 (4b21c102)
+    </footer>
+
+    <!-- WORK DETAIL MODAL -->
+    <div id="workModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-ocean-deep/30 backdrop-blur-sm" onclick="if(event.target.id==='workModal') closeModal()">
+        <div class="bg-pure-white border border-hairline max-w-lg w-full p-6 sm:p-8 rounded-3xl relative shadow-xl">
+            <button onclick="closeModal()" aria-label="關閉" class="absolute top-4 right-4 w-8 h-8 rounded-full border border-hairline hover:border-ocean-blue text-ocean-deep text-xs flex items-center justify-center cursor-pointer transition-colors">✕</button>
+            <span id="mNo" class="text-[10px] tracking-[0.22em] text-ocean-blue font-medium">WORK 01</span>
+            <h3 id="mTitle" class="text-2xl font-maru font-medium text-ocean-deep mt-1"></h3>
+            <p id="mDesc" class="text-xs text-ocean-muted mb-5"></p>
+            <div id="mArt" class="w-full aspect-[16/10] bg-sky-mist/60 border border-hairline rounded-2xl mb-5 flex items-center justify-center p-4"></div>
+            <div class="border-l-2 border-ocean-blue pl-4 py-1 mb-5">
+                <p class="text-[10px] tracking-widest text-ocean-muted uppercase mb-1">互動玩法指南</p>
+                <p id="mHowTo" class="text-xs sm:text-[13px] text-ocean-deep leading-relaxed"></p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-hairline text-xs">
+                <div id="mTags" class="flex flex-wrap gap-1.5"></div>
+                <div class="flex items-center gap-2 text-[11px] text-ocean-muted">
+                    <span id="mSwatch" class="w-3.5 h-3.5 rounded-full border border-hairline inline-block"></span>
+                    <span id="mSwatchName"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] bg-ocean-deep text-pure-white text-xs font-maru tracking-wider px-5 py-2.5 rounded-full opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+    <!-- =========================================================
+         hh.html 原有互動腳本 (作品卡、明信片、海浪白噪音)
+         ========================================================= -->
+    <script>
+        const works = [
+            {
+                no: '01', title: '兒童牙齒檢測儀器',
+                desc: '引導孩童輕鬆掌握口腔健康，將每日刷牙轉化為柔和的視覺回饋體驗。',
+                howTo: '握住造型檢測儀對準鏡面，跟著發光提示完成每日檢查，讓刷牙變得像一場輕鬆有趣的小任務。',
+                tags: ['視覺引導', '觸覺操作'], swatch: '#6AB2D4', swatchName: 'Ocean Blue #6AB2D4',
+                art: `<svg viewBox="0 0 220 130" preserveAspectRatio="xMidYMid meet" class="w-48 h-28"><circle cx="110" cy="65" r="44" fill="#EBF6FA" stroke="#9EC8DC" stroke-width="1" stroke-dasharray="3 4"/><path d="M90 43c-9 0-15 7-15 16 0 16 7 37 15 37 5 0 7-12 20-12s15 12 20 12c8 0 15-21 15-37 0-9-6-16-15-16-5 0-10 3-20 3s-15-3-20-3z" fill="#FFFFFF" stroke="#6AB2D4" stroke-width="1.4"/><path d="M101 66c4.5 4.5 13.5 4.5 18 0" fill="none" stroke="#2F5569" stroke-width="1.5" stroke-linecap="round"/><path d="M150 32L152 38L158 40L152 42L150 48L148 42L142 40L148 38Z" fill="#E5E7A0"/></svg>`
+            },
+            {
+                no: '02', title: '聲波教具',
+                desc: '轉虛為實，透過雙手撥動與觀察曲線變化，直覺理解聲音的頻率與波動。',
+                howTo: '轉動或撥動連桿上的波浪曲線模組，觀察不同顏色與頻率的波形變化，直覺理解聲音高低。',
+                tags: ['聽覺轉化', '視覺動態'], swatch: '#6AB2D4', swatchName: 'Wave Blue #6AB2D4',
+                art: `<svg viewBox="0 0 220 130" preserveAspectRatio="xMidYMid meet" class="w-48 h-28"><path d="M22 65 C52 22, 82 22, 110 65 S168 108, 198 62" fill="none" stroke="#6AB2D4" stroke-width="2.2" stroke-linecap="round"/><polygon points="44,102 58,68 72,102" fill="#FFFFFF" stroke="#9EC8DC" stroke-width="1.1"/><polygon points="96,102 110,68 124,102" fill="#F8F9DF" stroke="#E5E7A0" stroke-width="1.1"/><polygon points="148,102 162,68 176,102" fill="#EBF6FA" stroke="#6AB2D4" stroke-width="1.1"/></svg>`
+            },
+            {
+                no: '03', title: '不倒翁蠟筆',
+                desc: '收集剩餘蠟筆循環再造，以穩穩站起的不倒翁姿態，象徵不忘初心。',
+                howTo: '拿起不倒翁盡情塗鴉；休息時輕輕一推，它會左右搖晃再穩穩站起，帶來療癒的物理回饋。',
+                tags: ['循環再造', '動感'], swatch: '#E5E7A0', swatchName: 'Sun Yellow #E5E7A0',
+                art: `<svg viewBox="0 0 220 130" preserveAspectRatio="xMidYMid meet" class="w-48 h-28"><path d="M110 22 C80 22, 68 50, 68 78 C68 104, 88 114, 110 114 C132 114, 152 104, 152 78 C152 50, 140 22, 110 22 Z" fill="#F8F9DF" stroke="#6AB2D4" stroke-width="1.2"/><ellipse cx="110" cy="58" rx="22" ry="12" fill="#FFFFFF" stroke="#9EC8DC" stroke-width="1"/><circle cx="102" cy="56" r="2" fill="#2F5569"/><circle cx="118" cy="56" r="2" fill="#2F5569"/></svg>`
+            },
+            {
+                no: '04', title: '兒童衛生教具',
+                desc: '結合實體小角色與螢幕互動，陪伴孩童輕鬆建立保護自己與正確洗手的習慣。',
+                howTo: '把立體細菌小角色放上互動感應座，觀看畫面中的即時回饋，學習正確洗手與保護自己。',
+                tags: ['軟硬整合', '衛生教育'], swatch: '#7ABBD6', swatchName: 'Sea Mist #7ABBD6',
+                art: `<svg viewBox="0 0 220 130" preserveAspectRatio="xMidYMid meet" class="w-48 h-28"><circle cx="82" cy="66" r="26" fill="#EBF6FA" stroke="#6AB2D4" stroke-width="1.2"/><path d="M82 29v11M82 92v11M45 66h11M108 66h11" stroke="#6AB2D4" stroke-width="1.8" stroke-linecap="round"/><rect x="132" y="34" width="50" height="64" rx="4" fill="#FFFFFF" stroke="#9EC8DC" stroke-width="1.2"/><circle cx="157" cy="66" r="10" fill="#F8F9DF" stroke="#E5E7A0" stroke-width="1"/></svg>`
+            },
+            {
+                no: '05', title: '英語單字小遊戲',
+                desc: '不論答對或答錯都有可愛插畫回饋，大幅降低學習過程中的焦慮與挫折感。',
+                howTo: '閱讀趣味情境題並點選答案，不論對錯都有溫柔插畫陪伴，降低學習時的挫折感。',
+                tags: ['心理舒適', '插畫回饋'], swatch: '#9EC8DC', swatchName: 'Aqua Line #9EC8DC',
+                art: `<svg viewBox="0 0 220 130" preserveAspectRatio="xMidYMid meet" class="w-48 h-28"><rect x="34" y="22" width="152" height="86" rx="3" fill="#FFFFFF" stroke="#9EC8DC" stroke-width="1.2"/><line x1="56" y1="48" x2="140" y2="48" stroke="#6AB2D4" stroke-width="3" stroke-linecap="round"/><line x1="56" y1="64" x2="118" y2="64" stroke="#D6ECF4" stroke-width="3" stroke-linecap="round"/><rect x="56" y="78" width="54" height="16" rx="8" fill="#F8F9DF" stroke="#E5E7A0" stroke-width="1"/></svg>`
+            },
+            {
+                no: '06', title: '兒童手擠汁杯',
+                desc: '可愛動物長頸造型搭配簡易旋轉結構，讓孩子在動手搾汁中愛上補充維他命。',
+                howTo: '打開上方可愛長頸造型蓋露出圓潤榨汁頭，放入切半柑橘旋轉下壓，享受自己榨汁的樂趣。',
+                tags: ['生活陪伴', '動手做'], swatch: '#6AB2D4', swatchName: 'Sky Drop #6AB2D4',
+                art: `<svg viewBox="0 0 220 130" preserveAspectRatio="xMidYMid meet" class="w-48 h-28"><rect x="72" y="56" width="76" height="52" rx="6" fill="#EBF6FA" stroke="#6AB2D4" stroke-width="1.2"/><path d="M72 56c0-24 76-24 76 0" fill="#FFFFFF" stroke="#9EC8DC" stroke-width="1.2"/><path d="M110 16c0 0-9 13-9 19a9 9 0 0 0 18 0c0-6-9-19-9-19z" fill="#6AB2D4" stroke="#2F5569" stroke-width="0.9"/></svg>`
+            },
+            {
+                no: '07', title: '玩光光，風車小花',
+                desc: '迎向陽光或輕輕吹氣，旋轉的幾何葉片會在牆面折射出如夢似幻的七彩光影。',
+                howTo: '放置於窗邊迎向陽光或輕輕吹氣，觀察幾何葉片旋轉時在牆面折射出的細碎彩虹光影。',
+                tags: ['意想不到的驚喜', '視覺互動'], swatch: '#E5E7A0', swatchName: 'Prism Glow #E5E7A0',
+                art: `<svg viewBox="0 0 220 130" preserveAspectRatio="xMidYMid meet" class="w-48 h-28"><line x1="110" y1="114" x2="110" y2="56" stroke="#2F5569" stroke-width="1.2"/><path d="M110 56L76 22h34z" fill="#EBF6FA" stroke="#6AB2D4" stroke-width="1"/><path d="M110 56L144 22v34z" fill="#FFFFFF" stroke="#9EC8DC" stroke-width="1"/><path d="M110 56L144 90h-34z" fill="#F8F9DF" stroke="#E5E7A0" stroke-width="1"/><path d="M110 56L76 90v-34z" fill="#EBF6FA" stroke="#6AB2D4" stroke-width="1"/><circle cx="110" cy="56" r="4" fill="#6AB2D4"/></svg>`
+            }
+        ];
+
+        const worksGrid = document.getElementById('worksGrid');
+        works.forEach((w, idx) => {
+            const card = document.createElement('article');
+            card.className = 'seaglass-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer';
+            card.onclick = () => openModal(idx);
+            card.innerHTML = `
+                <div>
+                    <div class="flex items-center justify-between text-[10px] tracking-[0.2em] text-ocean-muted mb-3">
+                        <span class="text-ocean-blue font-medium">NO. ${w.no}</span>
+                        <span class="w-2.5 h-2.5 rounded-full border border-hairline" style="background-color:${w.swatch};"></span>
+                    </div>
+                    <div class="w-full aspect-[16/10] bg-seafoam border border-hairline rounded-xl flex items-center justify-center p-3 mb-4">${w.art}</div>
+                    <h3 class="text-base font-maru font-medium text-ocean-deep mb-1.5">${w.title}</h3>
+                    <p class="text-xs text-ocean-muted leading-relaxed line-clamp-2">${w.desc}</p>
+                </div>
+                <div class="pt-4 mt-4 border-t border-hairline flex items-center justify-between text-[11px] font-maru text-ocean-blue">
+                    <span>More ⊕</span>
+                    <span class="text-[10px] text-ocean-muted">玩法指南</span>
+                </div>
+            `;
+            worksGrid.appendChild(card);
+        });
+
+        function openModal(idx) {
+            const w = works[idx];
+            document.getElementById('mNo').textContent = `WORK ${w.no}`;
+            document.getElementById('mTitle').textContent = w.title;
+            document.getElementById('mDesc').textContent = w.desc;
+            document.getElementById('mArt').innerHTML = w.art;
+            document.getElementById('mHowTo').textContent = w.howTo;
+            document.getElementById('mTags').innerHTML = w.tags.map(t => `<span class="text-[10px] px-2.5 py-0.5 rounded-full bg-sky-mist text-ocean-deep">${t}</span>`).join('');
+            document.getElementById('mSwatch').style.backgroundColor = w.swatch;
+            document.getElementById('mSwatchName').textContent = w.swatchName;
+            const modal = document.getElementById('workModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeModal() {
+            const modal = document.getElementById('workModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        const quotes = [
+            { q: '把大海的溫柔裝進口袋', s: '像小琉球的海風一樣，順著水流走就剛剛好。' },
+            { q: '慢慢來也沒關係', s: '浪花不急著靠岸，你也擁有自己的節奏。' },
+            { q: '保持像孩子一樣好奇', s: '每一抹淡藍色裡，都藏著意想不到的驚嘆。' },
+            { q: '先不管了，聽海吧', s: '打開右上角的海浪白噪音，享受視聽的舒適感。' }
+        ];
+        let qIdx = 0;
+
+        function setMood(bg, hex, name, btn) {
+            document.getElementById('postcard').style.backgroundColor = bg;
+            document.getElementById('cardMoodName').textContent = name;
+            document.getElementById('cardHex').textContent = hex;
+            document.querySelectorAll('.mood-btn').forEach(b => {
+                b.classList.remove('border-ocean-blue', 'text-ocean-deep', 'font-medium');
+                b.classList.add('border-hairline', 'text-ocean-muted');
+            });
+            btn.classList.remove('border-hairline', 'text-ocean-muted');
+            btn.classList.add('border-ocean-blue', 'text-ocean-deep', 'font-medium');
+        }
+        function nextQuote() {
+            qIdx = (qIdx + 1) % quotes.length;
+            document.getElementById('cardQuote').textContent = quotes[qIdx].q;
+            if (!document.getElementById('noteInput').value.trim()) {
+                document.getElementById('cardSub').textContent = quotes[qIdx].s;
+            }
+        }
+        function updateNote() {
+            const val = document.getElementById('noteInput').value.trim();
+            document.getElementById('cardSub').textContent = val || quotes[qIdx].s;
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('opacity-0');
+            el.classList.add('opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.add('opacity-0');
+                el.classList.remove('opacity-100');
+            }, 2400);
+        }
+
+        let audioCtx = null, noiseNode = null, gainNode = null, lfoNode = null, isPlaying = false;
+        function toggleOceanNoise() {
+            const label = document.querySelector('.audio-label');
+            const bars = document.querySelector('.sound-bars');
+            if (!isPlaying) {
+                try {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AC();
+                    const bufSize = 3 * audioCtx.sampleRate;
+                    const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    let last = 0;
+                    for (let i = 0; i < bufSize; i++) {
+                        const white = Math.random() * 2 - 1;
+                        data[i] = (last + 0.02 * white) / 1.02;
+                        last = data[i];
+                        data[i] *= 2.8;
+                    }
+                    noiseNode = audioCtx.createBufferSource();
+                    noiseNode.buffer = buffer;
+                    noiseNode.loop = true;
+
+                    const filter = audioCtx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.value = 360;
+
+                    gainNode = audioCtx.createGain();
+                    gainNode.gain.setValueAtTime(0.16, audioCtx.currentTime);
+
+                    lfoNode = audioCtx.createOscillator();
+                    lfoNode.type = 'sine';
+                    lfoNode.frequency.value = 0.14;
+                    const lfoGain = audioCtx.createGain();
+                    lfoGain.gain.value = 0.08;
+                    lfoNode.connect(lfoGain);
+                    lfoGain.connect(gainNode.gain);
+                    lfoNode.start();
+
+                    noiseNode.connect(filter);
+                    filter.connect(gainNode);
+                    gainNode.connect(audioCtx.destination);
+                    noiseNode.start();
+
+                    isPlaying = true;
+                    label.textContent = '海浪白噪音 ON';
+                    document.querySelectorAll('.guide-audio-label').forEach(el => el.textContent = '海浪白噪音 ON（點擊關閉）');
+                    bars.classList.add('playing');
+                    showToast('已開啟溫柔海浪白噪音');
+                } catch (e) {}
+            } else {
+                if (gainNode && audioCtx) {
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+                    setTimeout(() => {
+                        if (lfoNode) lfoNode.stop();
+                        if (noiseNode) noiseNode.stop();
+                        if (audioCtx) audioCtx.close();
+                    }, 320);
+                }
+                isPlaying = false;
+                label.textContent = '海浪白噪音 OFF';
+                document.querySelectorAll('.guide-audio-label').forEach(el => el.textContent = '開啟海浪白噪音');
+                bars.classList.remove('playing');
+            }
+        }
+    </script>
+
+    <!-- =========================================================
+         3D 展場互動腳本 (移植自 3d.html，並適配容器尺寸)
+         ========================================================= -->
+    <script>
+      (function () {
+        let scene, camera, renderer, orbitControls;
+        let raycaster, mouse;
+        let interactiveObjects = [];
+        let figureGroup;
+        let figuresVisible = true;
+        let viewMode = 'orbit';
+
+        let hemiLight, ambientLight, sunLight;
+        let spotLights = [];
+        let lightMode = 'bright';
+        let brightnessMultiplier = 1.0;
+        let spotsEnabled = true;
+
+        const wallMaterials = {};
+        const defaultWallTextures = {};
+        const productMeshes = {};
+        let currentEditingId = null;
+
+        const PRODUCTS = {
+          fl1: { label: '左前展台 - 展品 1', tag: '左前橢圓展台', title: '左前展品 1', desc: '位於入口左側展台的展示作品，點擊下方按鈕即可替換為您的產品圖片。' },
+          fl2: { label: '左前展台 - 展品 2', tag: '左前橢圓展台', title: '左前展品 2', desc: '位於入口左側展台中央的展示作品。' },
+          fl3: { label: '左前展台 - 展品 3', tag: '左前橢圓展台', title: '左前展品 3', desc: '位於入口左側展台後段的展示作品。' },
+          fr1: { label: '右前圓台 - 展品',   tag: '右前圓形展台', title: '右前焦點展品', desc: '迎賓入口右側的重點展示作品，呼應粉藍漸層牆面。' },
+          bl1: { label: '左後圓台 - 展品',   tag: '左後圓形展台', title: '左後精選展品', desc: '緊鄰設計理念展板下方的展示作品。' },
+          bc1: { label: '後中展台 - 展品 1', tag: '後中橢圓展台', title: '後中展品 1', desc: '展場主軸線後方的左側展品。' },
+          bc2: { label: '後中展台 - 展品 2', tag: '後中橢圓展台', title: '後中展品 2', desc: '展場主軸線後方的核心代表作。' },
+          bc3: { label: '後中展台 - 展品 3', tag: '後中橢圓展台', title: '後中展品 3', desc: '展場主軸線後方的右側展品。' },
+          mosaic: { label: '右側窗邊 - 海洋長台', tag: '窗邊裝置藝術', title: '海洋馬賽克樹脂長台', desc: '平行於右側大面積採光窗的長型裝置，也可以替換成您自訂的長條紋理或圖片。' }
+        };
+
+        const PRESETS = {
+          overview:   { orbitPos: [0, 12.2, 12.8], orbitTarget: [0, 0.8, -0.3], fpvPos: [-0.8, 1.65, 5.2], yaw: 0.0,   pitch: -0.05 },
+          entrance:   { orbitPos: [-0.6, 3.6, 9.8],  orbitTarget: [0, 1.4, -2.0], fpvPos: [-0.8, 1.65, 5.1], yaw: 0.0,   pitch: -0.04 },
+          frontLeft:  { orbitPos: [1.0, 3.2, 2.3],   orbitTarget: [-3.3, 0.9, 2.3], fpvPos: [-1.0, 1.6, 2.3], yaw: 1.57, pitch: -0.25 },
+          pillar:     { orbitPos: [3.2, 3.8, 3.0],   orbitTarget: [-0.4, 1.9, -0.8], fpvPos: [1.6, 1.65, 1.6], yaw: 0.65, pitch: 0.06 },
+          backCenter: { orbitPos: [0.0, 3.4, -0.2],  orbitTarget: [0.0, 0.9, -4.35], fpvPos: [0.0, 1.6, -1.7], yaw: 0.0, pitch: -0.22 },
+          mosaic:     { orbitPos: [-0.4, 3.6, 1.2],  orbitTarget: [3.4, 0.7, 0.1], fpvPos: [1.0, 1.6, 0.2], yaw: -1.57, pitch: -0.25 },
+          concept:    { orbitPos: [1.8, 2.8, -2.0],  orbitTarget: [-5.0, 2.0, -2.0], fpvPos: [-1.2, 1.65, -2.0], yaw: 1.57, pitch: 0.0 }
+        };
+
+        const fpvState = { yaw: 0, pitch: -0.05, eyeHeight: 1.65 };
+        const keysPressed = {};
+        let isDragging = false;
+        let pointerDownPos = { x: 0, y: 0 };
+        let lastPointerPos = { x: 0, y: 0 };
+
+        const transition = {
+          active: false, startTime: 0, duration: 750,
+          fromPos: new THREE.Vector3(), toPos: new THREE.Vector3(),
+          fromTarget: new THREE.Vector3(), toTarget: new THREE.Vector3(),
+          fromYaw: 0, toYaw: 0, fromPitch: 0, toPitch: 0
+        };
+
+        function createWoodTexture(baseHex = '#f2ece1', grainHex = '#dfd4c1') {
+          const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = baseHex; ctx.fillRect(0, 0, 512, 512);
+          const planks = 8, ph = 512 / planks;
+          for (let i = 0; i < planks; i++) {
+            ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.18)' : 'rgba(180,160,130,0.06)';
+            ctx.fillRect(0, i * ph, 512, ph);
+            ctx.strokeStyle = 'rgba(170,150,125,0.18)';
+            ctx.beginPath(); ctx.moveTo(0, i * ph); ctx.lineTo(512, i * ph); ctx.stroke();
+            for (let s = 0; s < 14; s++) {
+              ctx.strokeStyle = grainHex; ctx.globalAlpha = 0.25 + Math.random() * 0.25;
+              const y = i * ph + Math.random() * ph;
+              ctx.beginPath(); ctx.moveTo(0, y);
+              ctx.bezierCurveTo(170, y + (Math.random() - 0.5) * 5, 340, y + (Math.random() - 0.5) * 5, 512, y);
+              ctx.stroke();
+            }
+          }
+          ctx.globalAlpha = 1;
+          const tex = new THREE.CanvasTexture(c);
+          tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+          return tex;
+        }
+
+        function drawWavesAndBubbles(ctx, w, h) {
+          ['rgba(255,255,255,0.32)', 'rgba(255,255,255,0.48)', 'rgba(255,255,255,0.68)'].forEach((col, idx) => {
+            ctx.fillStyle = col; ctx.beginPath();
+            const baseY = h * (0.64 + idx * 0.11); ctx.moveTo(0, h);
+            for (let x = 0; x <= w; x += 14) {
+              ctx.lineTo(x, baseY + Math.sin(x * (0.005 + idx * 0.001) + idx * 1.4) * (24 - idx * 4));
+            }
+            ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+          });
+          for (let i = 0; i < 20; i++) {
+            const x = Math.random() * w, y = 50 + Math.random() * (h - 140), r = 10 + Math.random() * 28;
+            ctx.fillStyle = 'rgba(255,255,255,0.28)';
+            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 1.5; ctx.stroke();
+          }
+        }
+
+        function createLeftWallTex() {
+          const c = document.createElement('canvas'); c.width = 1200; c.height = 480;
+          const ctx = c.getContext('2d');
+          const g = ctx.createLinearGradient(0, 0, 1200, 480);
+          g.addColorStop(0, '#9cd4e6'); g.addColorStop(1, '#bce5f2');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, 1200, 480);
+          drawWavesAndBubbles(ctx, 1200, 480);
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 56px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('寶寶的藍色調', 930, 195);
+          ctx.font = '500 24px "Noto Sans TC", sans-serif';
+          ctx.fillText("Baby's Blue Tone", 930, 238);
+          return new THREE.CanvasTexture(c);
+        }
+
+        function createBackWallTex() {
+          const c = document.createElement('canvas'); c.width = 1024; c.height = 480;
+          const ctx = c.getContext('2d');
+          const g = ctx.createLinearGradient(0, 0, 0, 480);
+          g.addColorStop(0, '#9cd4e6'); g.addColorStop(1, '#cdeaf4');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, 1024, 480);
+          drawWavesAndBubbles(ctx, 1024, 480);
+          return new THREE.CanvasTexture(c);
+        }
+
+        function createRightWallTex() {
+          const c = document.createElement('canvas'); c.width = 1200; c.height = 480;
+          const ctx = c.getContext('2d');
+          const g = ctx.createLinearGradient(0, 0, 1200, 0);
+          g.addColorStop(0, '#f5c6d0'); g.addColorStop(0.5, '#e8d4e0'); g.addColorStop(1, '#9cd4e6');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, 1200, 480);
+          drawWavesAndBubbles(ctx, 1200, 480);
+          return new THREE.CanvasTexture(c);
+        }
+
+        function createConceptTex() {
+          const c = document.createElement('canvas'); c.width = 768; c.height = 512;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 768, 512);
+          const g = ctx.createLinearGradient(0, 0, 768, 0);
+          g.addColorStop(0, '#8dc6d9'); g.addColorStop(1, '#f2c8d1');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, 768, 16);
+          ctx.fillStyle = '#2d5e73'; ctx.font = 'bold 42px "Noto Sans TC", sans-serif';
+          ctx.fillText('設計理念', 52, 92);
+          ctx.fillStyle = '#476e7f'; ctx.font = '400 24px "Noto Sans TC", sans-serif';
+          ctx.fillText('以溫柔的藍，陪伴每一次成長。', 52, 165);
+          ctx.fillText('在探索與互動中，感受純粹的美好。', 52, 210);
+          ctx.fillStyle = '#89b3c4'; ctx.font = '500 18px "Noto Sans TC", sans-serif';
+          ctx.fillText('（可在右側「牆壁圖片」面板上傳您的真實展板）', 52, 430);
+          return new THREE.CanvasTexture(c);
+        }
+
+        function createFrontWallTex() {
+          const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#9cd4e6'; ctx.fillRect(0, 0, 512, 256);
+          return new THREE.CanvasTexture(c);
+        }
+
+        function createMosaicTex() {
+          const c = document.createElement('canvas'); c.width = 256; c.height = 1024;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#256c87'; ctx.fillRect(0, 0, 256, 1024);
+          const pal = ['#1b4f72', '#2e86ab', '#5ea6c0', '#8dc6d9', '#2b7a78', '#4f7a56', '#7ea172', '#e8f1f5'];
+          for (let i = 0; i < 650; i++) {
+            ctx.fillStyle = pal[Math.floor(Math.random() * pal.length)];
+            ctx.fillRect(Math.random() * 256, Math.random() * 1024, 10 + Math.random() * 16, 10 + Math.random() * 16);
+          }
+          return new THREE.CanvasTexture(c);
+        }
+
+        function makeStadiumShape(width, length) {
+          const r = width / 2, halfS = Math.max(0.01, length - width) / 2;
+          const s = new THREE.Shape();
+          s.absarc(0, halfS, r, 0, Math.PI, false);
+          s.absarc(0, -halfS, r, Math.PI, Math.PI * 2, false);
+          return s;
+        }
+
+        function createPlinth(shape, height, woodTex) {
+          const g = new THREE.Group();
+          const baseGeo = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false, curveSegments: 32 });
+          baseGeo.rotateX(Math.PI / 2); baseGeo.translate(0, height, 0);
+          const base = new THREE.Mesh(baseGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 }));
+          base.castShadow = true; base.receiveShadow = true; g.add(base);
+          const topGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: false, curveSegments: 32 });
+          topGeo.rotateX(Math.PI / 2); topGeo.translate(0, height + 0.05, 0);
+          const top = new THREE.Mesh(topGeo, new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.65 }));
+          top.castShadow = true; top.receiveShadow = true; g.add(top);
+          return g;
+        }
+
+        function createProductStand(id, w, h, d, color, x, y, z, rotY = 0) {
+          const geo = new THREE.BoxGeometry(w, h, d);
+          const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.02 });
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.set(x, y + h / 2, z); mesh.rotation.y = rotY;
+          mesh.castShadow = true; mesh.receiveShadow = true;
+          mesh.userData = { productId: id };
+          productMeshes[id] = mesh;
+          interactiveObjects.push(mesh);
+          return mesh;
+        }
+
+        function createVisitorFigure(scale = 1) {
+          const g = new THREE.Group();
+          const mat = new THREE.MeshStandardMaterial({ color: 0xfafcfd, roughness: 0.75 });
+          const base = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.03, 18), mat);
+          base.position.y = 0.015; g.add(base);
+          const legGeo = new THREE.CylinderGeometry(0.06, 0.05, 0.78, 12);
+          const lL = new THREE.Mesh(legGeo, mat); lL.position.set(-0.08, 0.42, 0); lL.castShadow = true;
+          const rL = new THREE.Mesh(legGeo, mat); rL.position.set(0.08, 0.42, 0); rL.castShadow = true;
+          const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.56, 14), mat);
+          torso.position.y = 1.06; torso.castShadow = true;
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 16), mat);
+          head.position.y = 1.5; head.castShadow = true;
+          g.add(lL, rL, torso, head); g.scale.setScalar(scale);
+          return g;
+        }
+
+        function init3D() {
+          if (typeof THREE === 'undefined') return;
+          const container = document.getElementById('canvas-container');
+          if (!container) return;
+
+          const width = container.clientWidth || 800;
+          const height = container.clientHeight || 560;
+
+          scene = new THREE.Scene();
+          scene.background = new THREE.Color(0xeef5f9);
+
+          camera = new THREE.PerspectiveCamera(56, width / height, 0.1, 100);
+          camera.position.set(0, 12.2, 12.8);
+
+          renderer = new THREE.WebGLRenderer({ antialias: true });
+          renderer.setSize(width, height);
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+          renderer.shadowMap.enabled = true;
+          renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          container.appendChild(renderer.domElement);
+
+          orbitControls = new THREE.OrbitControls(camera, renderer.domElement);
+          orbitControls.target.set(0, 0.8, -0.3);
+          orbitControls.enableDamping = true;
+          orbitControls.dampingFactor = 0.08;
+          orbitControls.maxPolarAngle = Math.PI / 2 - 0.02;
+          orbitControls.update();
+
+          raycaster = new THREE.Raycaster();
+          mouse = new THREE.Vector2();
+
+          buildLights();
+          buildGallery();
+          buildPlinths();
+          buildFigures();
+          buildProductUploadUI();
+          setupEvents(container);
+          animate();
+        }
+
+        function buildLights() {
+          hemiLight = new THREE.HemisphereLight(0xffffff, 0xe8dfd1, 1.2);
+          scene.add(hemiLight);
+          ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
+          scene.add(ambientLight);
+          sunLight = new THREE.DirectionalLight(0xfffaf0, 1.0);
+          sunLight.position.set(10, 12, 8);
+          sunLight.castShadow = true;
+          sunLight.shadow.mapSize.width = 1024;
+          sunLight.shadow.mapSize.height = 1024;
+          scene.add(sunLight);
+
+          [[-3.3, 2.3], [2.3, 4.0], [-2.8, -3.2], [0.0, -4.35], [3.4, 0.1], [-0.4, -0.8]].forEach(([x, z]) => {
+            const pl = new THREE.PointLight(0xffffff, 0.65, 10);
+            pl.position.set(x, 3.6, z);
+            scene.add(pl);
+            spotLights.push(pl);
+          });
+        }
+
+        function updateLighting() {
+          const modes = {
+            bright:  { hemi: 1.2, amb: 0.9,  sun: 1.0, spot: 0.65, bg: 0xeef5f9 },
+            ambient: { hemi: 0.75, amb: 0.55, sun: 0.5, spot: 0.5,  bg: 0xd9e8f0 },
+            night:   { hemi: 0.35, amb: 0.25, sun: 0.18, spot: 1.15, bg: 0x354a59 }
+          };
+          const m = modes[lightMode];
+          hemiLight.intensity = m.hemi * brightnessMultiplier;
+          ambientLight.intensity = m.amb * brightnessMultiplier;
+          sunLight.intensity = m.sun * brightnessMultiplier;
+          spotLights.forEach(s => { s.intensity = spotsEnabled ? m.spot * brightnessMultiplier : 0; });
+          scene.background.setHex(m.bg);
+        }
+
+        function buildGallery() {
+          const floorWood = createWoodTexture('#f2ece1', '#dfd4c1');
+          floorWood.repeat.set(3, 3.6);
+          const floor = new THREE.Mesh(
+            new THREE.PlaneGeometry(10, 12),
+            new THREE.MeshStandardMaterial({ map: floorWood, roughness: 0.75 })
+          );
+          floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
+          scene.add(floor);
+
+          const wallH = 4.0, t = 0.2;
+          defaultWallTextures.left = createLeftWallTex();
+          defaultWallTextures.back = createBackWallTex();
+          defaultWallTextures.right = createRightWallTex();
+          defaultWallTextures.concept = createConceptTex();
+          defaultWallTextures.front = createFrontWallTex();
+
+          wallMaterials.left = new THREE.MeshStandardMaterial({ map: defaultWallTextures.left, roughness: 0.65 });
+          wallMaterials.back = new THREE.MeshStandardMaterial({ map: defaultWallTextures.back, roughness: 0.65 });
+          wallMaterials.right = new THREE.MeshStandardMaterial({ map: defaultWallTextures.right, roughness: 0.65 });
+          wallMaterials.concept = new THREE.MeshStandardMaterial({ map: defaultWallTextures.concept, roughness: 0.45 });
+          wallMaterials.front = new THREE.MeshStandardMaterial({ map: defaultWallTextures.front, roughness: 0.6 });
+
+          const leftWall = new THREE.Mesh(new THREE.BoxGeometry(t, wallH, 12 + t), wallMaterials.left);
+          leftWall.position.set(-5 - t / 2, wallH / 2, 0); leftWall.receiveShadow = true; scene.add(leftWall);
+
+          const conceptBase = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.35, 3.65), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+          conceptBase.position.set(-4.92, 2.05, -2.1); scene.add(conceptBase);
+          const conceptFace = new THREE.Mesh(new THREE.PlaneGeometry(3.48, 2.18), wallMaterials.concept);
+          conceptFace.position.set(-4.85, 2.05, -2.1); conceptFace.rotation.y = Math.PI / 2; scene.add(conceptFace);
+
+          const backWall = new THREE.Mesh(new THREE.BoxGeometry(10 + t, wallH, t), wallMaterials.back);
+          backWall.position.set(0, wallH / 2, -6 - t / 2); backWall.receiveShadow = true; scene.add(backWall);
+
+          const fLeft = new THREE.Mesh(new THREE.BoxGeometry(3.1, wallH, t), wallMaterials.front);
+          fLeft.position.set(-3.45, wallH / 2, 6 + t / 2);
+          const fRight = new THREE.Mesh(new THREE.BoxGeometry(3.9, wallH, t), wallMaterials.front);
+          fRight.position.set(3.05, wallH / 2, 6 + t / 2);
+          const fTop = new THREE.Mesh(new THREE.BoxGeometry(3.0, 1.2, t), wallMaterials.front);
+          fTop.position.set(-0.4, 3.4, 6 + t / 2);
+          scene.add(fLeft, fRight, fTop);
+
+          const rShape = new THREE.Shape();
+          rShape.moveTo(-6, 0); rShape.lineTo(6, 0); rShape.lineTo(6, wallH); rShape.lineTo(-6, wallH); rShape.closePath();
+          const hole = new THREE.Path();
+          hole.moveTo(-2.2, 1.3); hole.lineTo(2.4, 1.3); hole.lineTo(2.4, 2.95); hole.lineTo(-2.2, 2.95); hole.closePath();
+          rShape.holes.push(hole);
+          const rGeo = new THREE.ExtrudeGeometry(rShape, { depth: t, bevelEnabled: false });
+          const pos = rGeo.attributes.position, uv = rGeo.attributes.uv;
+          for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) + 6) / 12, pos.getY(i) / 4);
+          rGeo.rotateY(-Math.PI / 2); rGeo.translate(5 + t, 0, 0);
+          const rightWall = new THREE.Mesh(rGeo, wallMaterials.right);
+          rightWall.receiveShadow = true; scene.add(rightWall);
+        }
+
+        function buildPlinths() {
+          const pWood = createWoodTexture('#eae0d0', '#d8cbb5');
+
+          const pillar = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.65, 0.65, 3.6, 36),
+            new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 })
+          );
+          pillar.position.set(-0.4, 1.8, -0.8); pillar.castShadow = true; pillar.receiveShadow = true; scene.add(pillar);
+
+          const capShape = new THREE.Shape();
+          capShape.moveTo(0, -0.58);
+          capShape.bezierCurveTo(0.45, -0.62, 0.62, -0.15, 0.42, 0.25);
+          capShape.bezierCurveTo(0.32, 0.55, -0.25, 0.65, -0.45, 0.32);
+          capShape.bezierCurveTo(-0.62, 0.05, -0.48, -0.52, 0, -0.58);
+          const capGeo = new THREE.ExtrudeGeometry(capShape, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02 });
+          capGeo.rotateX(Math.PI / 2);
+          const cap = new THREE.Mesh(capGeo, new THREE.MeshStandardMaterial({ color: 0x23262b, roughness: 0.7 }));
+          cap.position.set(-0.4, 3.74, -0.8); scene.add(cap);
+
+          const fl = createPlinth(makeStadiumShape(1.85, 3.3), 0.72, pWood);
+          fl.position.set(-3.3, 0, 2.3);
+          fl.add(createProductStand('fl1', 0.42, 0.48, 0.62, 0xffffff, -0.15, 0.77, -0.95));
+          fl.add(createProductStand('fl2', 0.42, 0.52, 0.68, 0xf8fafb, -0.10, 0.77, 0.05));
+          fl.add(createProductStand('fl3', 0.42, 0.45, 0.58, 0xffffff, 0.05, 0.77, 0.98));
+          scene.add(fl);
+
+          const frShape = new THREE.Shape(); frShape.absarc(0, 0, 0.98, 0, Math.PI * 2, false);
+          const fr = createPlinth(frShape, 0.72, pWood);
+          fr.position.set(2.3, 0, 4.0);
+          fr.add(createProductStand('fr1', 0.78, 0.5, 0.42, 0xf7ecea, 0, 0.77, 0));
+          scene.add(fr);
+
+          const blShape = new THREE.Shape(); blShape.absarc(0, 0, 0.95, 0, Math.PI * 2, false);
+          const bl = createPlinth(blShape, 0.72, pWood);
+          bl.position.set(-2.8, 0, -3.2);
+          bl.add(createProductStand('bl1', 0.42, 0.58, 0.68, 0xf0f4f7, 0, 0.77, 0, 0.25));
+          scene.add(bl);
+
+          const bc = createPlinth(makeStadiumShape(1.75, 3.7), 0.72, pWood);
+          bc.position.set(-0.1, 0, -4.35); bc.rotation.y = Math.PI / 2;
+          bc.add(createProductStand('bc1', 0.42, 0.48, 0.68, 0xffffff, 0, 0.77, -1.05));
+          bc.add(createProductStand('bc2', 0.44, 0.54, 0.72, 0xf8f4ef, 0.1, 0.77, 0.0));
+          bc.add(createProductStand('bc3', 0.42, 0.48, 0.64, 0xe8eff2, 0, 0.77, 1.08));
+          scene.add(bc);
+
+          const m = createPlinth(makeStadiumShape(1.15, 4.65), 0.56, pWood);
+          m.position.set(3.4, 0, 0.1);
+          const mosaicMesh = new THREE.Mesh(
+            new THREE.BoxGeometry(0.76, 0.06, 3.75),
+            new THREE.MeshStandardMaterial({ map: createMosaicTex(), roughness: 0.25 })
+          );
+          mosaicMesh.position.set(0, 0.64, 0);
+          mosaicMesh.userData = { productId: 'mosaic' };
+          productMeshes.mosaic = mosaicMesh;
+          interactiveObjects.push(mosaicMesh);
+          m.add(mosaicMesh);
+          scene.add(m);
+        }
+
+        function buildFigures() {
+          figureGroup = new THREE.Group();
+          const f1 = createVisitorFigure(1.0); f1.position.set(-1.15, 0, 1.3);
+          const f2 = createVisitorFigure(0.86); f2.position.set(-0.75, 0, 1.15);
+          const f3 = createVisitorFigure(0.98); f3.position.set(2.05, 0, -0.35);
+          figureGroup.add(f1, f2, f3);
+          scene.add(figureGroup);
+        }
+
+        function buildProductUploadUI() {
+          const container = document.getElementById('product-upload-list');
+          container.innerHTML = '';
+          Object.keys(PRODUCTS).forEach(id => {
+            const p = PRODUCTS[id];
+            const row = document.createElement('div');
+            row.className = 'bg-white/60 rounded-xl p-2 border border-white flex items-center justify-between gap-2';
+            row.innerHTML = `
+              <span class="text-[11px] font-medium text-[#2d586a] truncate">${p.label}</span>
+              <label class="glass-btn-3d rounded-lg px-2 py-0.5 text-[10px] font-medium cursor-pointer whitespace-nowrap">
+                上傳<input type="file" accept="image/*" class="hidden prod-upload" data-id="${id}" />
+              </label>
+            `;
+            container.appendChild(row);
+          });
+        }
+
+        function applyImageToMaterial(file, material, isProduct = false) {
+          if (!file || !material) return;
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            const img = new Image();
+            img.onload = function () {
+              const tex = new THREE.CanvasTexture(img);
+              tex.needsUpdate = true;
+              material.map = tex;
+              if (isProduct) material.color.setHex(0xffffff);
+              material.needsUpdate = true;
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        }
+
+        function openInfoCard(id) {
+          const p = PRODUCTS[id]; if (!p) return;
+          currentEditingId = id;
+          document.getElementById('info-tag').textContent = p.tag;
+          document.getElementById('info-title').textContent = p.title;
+          document.getElementById('edit-info-title').value = p.title;
+          document.getElementById('edit-info-desc').value = p.desc;
+          document.getElementById('info-card-3d').classList.remove('closed');
+        }
+
+        function goToPreset(key) {
+          const p = PRESETS[key]; if (!p) return;
+          document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === key));
+          transition.active = true; transition.startTime = performance.now();
+          transition.fromPos.copy(camera.position);
+          if (viewMode === 'orbit') {
+            transition.toPos.set(...p.orbitPos);
+            transition.fromTarget.copy(orbitControls.target);
+            transition.toTarget.set(...p.orbitTarget);
+          } else {
+            transition.toPos.set(...p.fpvPos);
+            transition.fromYaw = fpvState.yaw; transition.toYaw = p.yaw;
+            transition.fromPitch = fpvState.pitch; transition.toPitch = p.pitch;
+          }
+        }
+
+        function setMode(mode) {
+          viewMode = mode;
+          document.getElementById('btn-mode-orbit').classList.toggle('active', mode === 'orbit');
+          document.getElementById('btn-mode-fpv').classList.toggle('active', mode === 'fpv');
+          orbitControls.enabled = (mode === 'orbit');
+          document.getElementById('hint-text').innerHTML = mode === 'orbit'
+            ? '🖱️ <b>拖曳</b> 旋轉 • <b>滾輪</b> 縮放 • <b>點擊展品</b> 更換圖片與說明'
+            : '⌨️ <b>WASD / 方向鍵</b> 移動 • <b>拖曳</b> 轉動視角 • <b>點擊展品</b> 更換圖片';
+          goToPreset(mode === 'orbit' ? 'overview' : 'entrance');
+        }
+
+        function setupEvents(container) {
+          window.addEventListener('resize', () => {
+            const w = container.clientWidth || 800;
+            const h = container.clientHeight || 560;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+          });
+
+          window.addEventListener('keydown', e => { keysPressed[e.code] = true; });
+          window.addEventListener('keyup', e => { keysPressed[e.code] = false; });
+
+          const dom = renderer.domElement;
+          dom.addEventListener('pointerdown', e => {
+            isDragging = true;
+            pointerDownPos = { x: e.clientX, y: e.clientY };
+            lastPointerPos = { x: e.clientX, y: e.clientY };
+          });
+          window.addEventListener('pointermove', e => {
+            if (!isDragging || viewMode !== 'fpv') return;
+            fpvState.yaw -= (e.clientX - lastPointerPos.x) * 0.0045;
+            fpvState.pitch = Math.max(-0.85, Math.min(0.65, fpvState.pitch - (e.clientY - lastPointerPos.y) * 0.004));
+            lastPointerPos = { x: e.clientX, y: e.clientY };
+            camera.quaternion.setFromEuler(new THREE.Euler(fpvState.pitch, fpvState.yaw, 0, 'YXZ'));
+          });
+          window.addEventListener('pointerup', e => {
+            if (!isDragging) return;
+            isDragging = false;
+            if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) < 6) {
+              const rect = dom.getBoundingClientRect();
+              if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+                mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                raycaster.setFromCamera(mouse, camera);
+                const hits = raycaster.intersectObjects(interactiveObjects, false);
+                if (hits.length > 0 && hits[0].object.userData.productId) {
+                  openInfoCard(hits[0].object.userData.productId);
+                }
+              }
+            }
+          });
+
+          document.getElementById('btn-mode-orbit').addEventListener('click', () => setMode('orbit'));
+          document.getElementById('btn-mode-fpv').addEventListener('click', () => setMode('fpv'));
+          document.getElementById('btn-figures').addEventListener('click', e => {
+            figuresVisible = !figuresVisible;
+            figureGroup.visible = figuresVisible;
+            e.currentTarget.textContent = figuresVisible ? '👥 隱藏人偶' : '👥 顯示人偶';
+          });
+          document.getElementById('btn-toggle-panel').addEventListener('click', () => {
+            document.getElementById('custom-panel-3d').classList.toggle('closed');
+          });
+          document.getElementById('btn-close-panel').addEventListener('click', () => {
+            document.getElementById('custom-panel-3d').classList.add('closed');
+          });
+          document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+              document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+              btn.classList.add('active');
+              document.getElementById(btn.dataset.tab).classList.remove('hidden');
+            });
+          });
+          document.querySelectorAll('.lightmode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              document.querySelectorAll('.lightmode-btn').forEach(b => b.classList.remove('active'));
+              btn.classList.add('active');
+              lightMode = btn.dataset.lightmode;
+              updateLighting();
+            });
+          });
+          document.getElementById('slider-brightness').addEventListener('input', e => {
+            brightnessMultiplier = e.target.value / 100;
+            document.getElementById('brightness-val').textContent = e.target.value + '%';
+            updateLighting();
+          });
+          document.getElementById('btn-spotlights').addEventListener('click', e => {
+            spotsEnabled = !spotsEnabled;
+            e.currentTarget.classList.toggle('active', spotsEnabled);
+            e.currentTarget.textContent = spotsEnabled ? '開啟中' : '已關閉';
+            updateLighting();
+          });
+          document.querySelectorAll('.wall-upload').forEach(input => {
+            input.addEventListener('change', e => {
+              const wall = e.target.dataset.wall;
+              if (e.target.files[0]) applyImageToMaterial(e.target.files[0], wallMaterials[wall], false);
+            });
+          });
+          document.querySelectorAll('.wall-reset').forEach(btn => {
+            btn.addEventListener('click', e => {
+              const wall = e.target.dataset.wall;
+              wallMaterials[wall].map = defaultWallTextures[wall];
+              wallMaterials[wall].needsUpdate = true;
+            });
+          });
+          document.addEventListener('change', e => {
+            if (e.target.classList.contains('prod-upload')) {
+              const id = e.target.dataset.id;
+              if (e.target.files[0] && productMeshes[id]) {
+                applyImageToMaterial(e.target.files[0], productMeshes[id].material, true);
+              }
+            }
+          });
+          document.getElementById('btn-close-info').addEventListener('click', () => {
+            document.getElementById('info-card-3d').classList.add('closed');
+          });
+          document.getElementById('btn-save-info').addEventListener('click', () => {
+            if (!currentEditingId) return;
+            const p = PRODUCTS[currentEditingId];
+            p.title = document.getElementById('edit-info-title').value;
+            p.desc = document.getElementById('edit-info-desc').value;
+            document.getElementById('info-title').textContent = p.title;
+          });
+          document.getElementById('info-upload-input').addEventListener('change', e => {
+            if (currentEditingId && e.target.files[0] && productMeshes[currentEditingId]) {
+              applyImageToMaterial(e.target.files[0], productMeshes[currentEditingId].material, true);
+            }
+          });
+          document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => goToPreset(btn.dataset.preset));
+          });
+        }
+
+        function animate() {
+          requestAnimationFrame(animate);
+          if (transition.active) {
+            const t = Math.min(1, (performance.now() - transition.startTime) / transition.duration);
+            const ease = 1 - Math.pow(1 - t, 3);
+            camera.position.lerpVectors(transition.fromPos, transition.toPos, ease);
+            if (viewMode === 'orbit') {
+              orbitControls.target.lerpVectors(transition.fromTarget, transition.toTarget, ease);
+              orbitControls.update();
+            } else {
+              fpvState.yaw = transition.fromYaw + (transition.toYaw - transition.fromYaw) * ease;
+              fpvState.pitch = transition.fromPitch + (transition.toPitch - transition.fromPitch) * ease;
+              camera.quaternion.setFromEuler(new THREE.Euler(fpvState.pitch, fpvState.yaw, 0, 'YXZ'));
+            }
+            if (t >= 1) transition.active = false;
+          } else if (viewMode === 'fpv') {
+            const speed = 0.07;
+            const fwd = new THREE.Vector3(-Math.sin(fpvState.yaw), 0, -Math.cos(fpvState.yaw));
+            const right = new THREE.Vector3(Math.cos(fpvState.yaw), 0, -Math.sin(fpvState.yaw));
+            const move = new THREE.Vector3();
+            if (keysPressed['KeyW'] || keysPressed['ArrowUp']) move.add(fwd);
+            if (keysPressed['KeyS'] || keysPressed['ArrowDown']) move.sub(fwd);
+            if (keysPressed['KeyA'] || keysPressed['ArrowLeft']) move.sub(right);
+            if (keysPressed['KeyD'] || keysPressed['ArrowRight']) move.add(right);
+            if (move.lengthSq() > 0) {
+              move.normalize().multiplyScalar(speed);
+              camera.position.x = Math.max(-4.5, Math.min(4.5, camera.position.x + move.x));
+              camera.position.z = Math.max(-5.5, Math.min(5.5, camera.position.z + move.z));
+              camera.position.y = fpvState.eyeHeight;
+            }
+          } else {
+            orbitControls.update();
+          }
+          renderer.render(scene, camera);
+        }
+
+        window.addEventListener('load', init3D);
+      })();
+    </script>
+</body>
+</html>
+```[cite: 5]
